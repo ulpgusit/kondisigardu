@@ -927,11 +927,26 @@
     document.getElementById('resetBtn').disabled = false;
   }
 
+  // Normalisasi kode gardu: GS10 / gs 10 / GS-10 menjadi GS 010.
+  // Hanya input dua huruf diikuti 1-3 angka yang dianggap sebagai kode gardu.
+  function normalizeGarduCode(value) {
+    const compact = String(value || '').trim().toUpperCase().replace(/[\s._-]+/g, '');
+    const match = compact.match(/^([A-Z]{2})(\d{1,3})$/);
+    if (!match) return '';
+    return match[1] + ' ' + match[2].padStart(3, '0');
+  }
+
   function applyFilters(options = {}) {
     const resetSorting = options.resetSorting !== false;
     const feeder = document.getElementById('feederFilter').value;
-    const condition = document.getElementById('conditionFilter').value;
-    const search = document.getElementById('searchInput').value.trim().toLowerCase();
+    const conditionSelect = document.getElementById('conditionFilter');
+    const rawSearch = document.getElementById('searchInput').value.trim();
+    const normalizedCode = normalizeGarduCode(rawSearch);
+    const search = rawSearch.toLowerCase();
+
+    // Pencarian kode gardu tidak boleh terhalang filter jenis kondisi yang aktif.
+    if (normalizedCode && conditionSelect.value) conditionSelect.value = '';
+    const condition = conditionSelect.value;
 
     if (resetSorting) state.sorting = { key: '', direction: 'desc', mode: 'default' };
 
@@ -940,6 +955,10 @@
 
     const filtered = feederRows.filter(row => {
       const matchCondition = !condition || row.conditions.includes(condition);
+      if (normalizedCode) {
+        const rowCode = normalizeGarduCode(row.code);
+        return rowCode === normalizedCode;
+      }
       const searchable = [row.code, row.feeder, row.condition, row.status].join(' ').toLowerCase();
       return matchCondition && (!search || searchable.includes(search));
     });
