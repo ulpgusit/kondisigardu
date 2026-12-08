@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12345a">
+  <title>Kondisi Gardu | ULP Gunungsitoli</title>
   <style>
     :root {
       --navy: #12345a;
@@ -537,6 +538,87 @@
   const SESSION_STORAGE_KEY = 'kondisiGarduSessionToken';
   const BROWSER_ID_KEY = 'kondisiGarduBrowserId';
 
+  // Transport API: GitHub Pages <-> Apps Script iframe bridge.
+  const BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbwCR29A3dEW1cCvJ0mN-bI2MPOpOud0GtnYb7z1wy2pPMoZNrd9N59MTW-ABRMLCM-z/exec';
+  const API_METHODS = new Set(['loginWithPin', 'getAppBootstrap', 'getMonitoringData', 'logoutFromWebApp', 'touchSession']);
+  const bridgePending = new Map();
+  let bridgeFrame = null;
+  let bridgeOrigin = '';
+  let bridgeReadyResolve;
+  let bridgeReadyReject;
+  const bridgeReady = new Promise((resolve, reject) => {
+    bridgeReadyResolve = resolve;
+    bridgeReadyReject = reject;
+  });
+  let requestSequence = 0;
+
+  function initializeBridge() {
+    bridgeFrame = document.createElement('iframe');
+    bridgeFrame.title = 'Koneksi layanan data';
+    bridgeFrame.setAttribute('aria-hidden', 'true');
+    bridgeFrame.tabIndex = -1;
+    bridgeFrame.style.cssText = 'position:absolute;width:1px;height:1px;left:-10000px;top:-10000px;border:0;';
+    window.addEventListener('message', handleBridgeMessage);
+    bridgeFrame.src = BRIDGE_URL;
+    document.body.appendChild(bridgeFrame);
+    window.setTimeout(() => {
+      if (!bridgeOrigin) bridgeReadyReject(new Error('Koneksi ke layanan data tidak merespons. Periksa deployment Apps Script.'));
+    }, 25000);
+  }
+
+  function handleBridgeMessage(event) {
+    if (!bridgeFrame || event.source !== bridgeFrame.contentWindow) return;
+    const message = event.data;
+    if (!message || typeof message !== 'object') return;
+
+    if (message.type === 'GARDU_BRIDGE_READY') {
+      if (bridgeOrigin && bridgeOrigin !== event.origin) return;
+      bridgeOrigin = event.origin;
+      bridgeReadyResolve();
+      return;
+    }
+
+    if (message.type !== 'GARDU_API_RESPONSE' || typeof message.id !== 'string') return;
+    const pending = bridgePending.get(message.id);
+    if (!pending) return;
+    bridgePending.delete(message.id);
+    window.clearTimeout(pending.timeout);
+    if (message.error) pending.reject(new Error(String(message.error)));
+    else pending.resolve(message.result);
+  }
+
+  async function apiCall(method, ...args) {
+    if (!API_METHODS.has(method)) throw new Error('Metode API tidak diizinkan.');
+    await bridgeReady;
+    const id = 'req-' + (++requestSequence) + '-' + Date.now();
+    return new Promise((resolve, reject) => {
+      const timeout = window.setTimeout(() => {
+        bridgePending.delete(id);
+        reject(new Error('Permintaan ke server melewati batas waktu.'));
+      }, 30000);
+      bridgePending.set(id, {resolve, reject, timeout});
+      try {
+        bridgeFrame.contentWindow.postMessage({type:'GARDU_API_REQUEST', id, method, args}, bridgeOrigin);
+      } catch (error) {
+        window.clearTimeout(timeout);
+        bridgePending.delete(id);
+        reject(error);
+      }
+    });
+  }
+
+  // Perpanjang idle timeout hanya saat ada aktivitas nyata dari pengguna.
+  let lastTouchSentAt = 0;
+  function registerUserActivity() {
+    if (!state.sessionToken || document.hidden) return;
+    const now = Date.now();
+    if (now - lastTouchSentAt < 30000) return;
+    lastTouchSentAt = now;
+    apiCall('touchSession', state.sessionToken).catch(error => {
+      if (String(error.message || '').includes('SESI_INVALID')) handleError(error);
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('feederFilter').addEventListener('change', () => applyFilters({ resetSorting: true }));
     document.getElementById('conditionFilter').addEventListener('change', () => applyFilters({ resetSorting: true }));
@@ -555,6 +637,10 @@
     document.getElementById('mobileSortDirection').addEventListener('click', toggleColumnSortDirection);
     document.getElementById('pinForm').addEventListener('submit', submitPin);
     window.addEventListener('storage', handleSessionStorageChange);
+    ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(type => {
+      window.addEventListener(type, registerUserActivity, {passive:true});
+    });
+    initializeBridge();
     loadApplication();
   });
 
@@ -599,10 +685,9 @@
 
     // Jangan tampilkan form PIN selama server masih memeriksa sesi yang tersimpan.
     state.sessionToken = savedToken;
-    google.script.run
-      .withSuccessHandler(handleBootstrap)
-      .withFailureHandler(handleBootstrapError)
-      .getAppBootstrap(state.sessionToken);
+    apiCall('getAppBootstrap', state.sessionToken)
+      .then(handleBootstrap)
+      .catch(handleBootstrapError);
   }
 
   // Sinkronkan login/logout antar-tab pada browser yang sama.
@@ -625,10 +710,9 @@
 
     state.sessionToken = nextToken;
     state.justLoggedIn = false;
-    google.script.run
-      .withSuccessHandler(handleBootstrap)
-      .withFailureHandler(handleBootstrapError)
-      .getAppBootstrap(state.sessionToken);
+    apiCall('getAppBootstrap', state.sessionToken)
+      .then(handleBootstrap)
+      .catch(handleBootstrapError);
   }
 
   function showLoginGate(message) {
@@ -677,41 +761,35 @@
     message.textContent = '';
     message.className = 'login-message';
 
-    google.script.run
-      .withSuccessHandler(result => {
-        button.disabled = false;
-        button.textContent = 'Masuk';
+    apiCall('loginWithPin', pin, state.browserId).then(result => {
+      button.disabled = false;
+      button.textContent = 'Masuk';
 
-        if (!result || !result.success || !result.token) {
-          message.textContent = result?.locked
-            ? 'Login sementara dibatasi. Silakan coba beberapa saat lagi.'
-            : 'PIN tidak valid. Silakan coba kembali.';
-          message.className = 'login-message error';
-          input.select();
-          return;
-        }
-
-        state.sessionToken = result.token;
-        state.justLoggedIn = true;
-        localStorage.setItem(SESSION_STORAGE_KEY, result.token);
-        sessionStorage.removeItem(SESSION_STORAGE_KEY);
-
-        // PIN sudah diterima server. Sembunyikan form segera sebelum
-        // meminta bootstrap sesi, sehingga tidak muncul form kosong.
-        showStartupGate();
-        input.value = '';
-        google.script.run
-          .withSuccessHandler(handleBootstrap)
-          .withFailureHandler(handleBootstrapError)
-          .getAppBootstrap(state.sessionToken);
-      })
-      .withFailureHandler(error => {
-        button.disabled = false;
-        button.textContent = 'Masuk';
-        message.textContent = 'Login belum dapat diproses. Silakan coba kembali.';
+      if (!result || !result.success || !result.token) {
+        message.textContent = result?.locked
+          ? 'Login sementara dibatasi. Silakan coba beberapa saat lagi.'
+          : 'PIN tidak valid. Silakan coba kembali.';
         message.className = 'login-message error';
-      })
-      .loginWithPin(pin, state.browserId);
+        input.select();
+        return;
+      }
+
+      state.sessionToken = result.token;
+      lastTouchSentAt = Date.now();
+      state.justLoggedIn = true;
+      localStorage.setItem(SESSION_STORAGE_KEY, result.token);
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      showStartupGate();
+      input.value = '';
+      return apiCall('getAppBootstrap', state.sessionToken)
+        .then(handleBootstrap)
+        .catch(handleBootstrapError);
+    }).catch(error => {
+      button.disabled = false;
+      button.textContent = 'Masuk';
+      message.textContent = 'Login belum dapat diproses. ' + (error.message || 'Silakan coba kembali.');
+      message.className = 'login-message error';
+    });
   }
 
   function handleBootstrap(result) {
@@ -771,10 +849,8 @@
     state.data = [];
     state.filteredData = [];
 
-    google.script.run
-      .withSuccessHandler(() => showLoginGate('Kamu telah keluar dari Kartu Keluarga.'))
-      .withFailureHandler(() => showLoginGate('Kamu telah keluar dari Kartu Keluarga.'))
-      .logoutFromWebApp(token);
+    apiCall('logoutFromWebApp', token)
+      .finally(() => showLoginGate('Sesi telah diakhiri.'));
   }
 
   function refreshData() {
@@ -783,10 +859,9 @@
     button.textContent = 'Memuat...';
     hideMessage();
 
-    google.script.run
-      .withSuccessHandler(handleMonitoringData)
-      .withFailureHandler(handleError)
-      .getMonitoringData(state.sessionToken);
+    apiCall('getMonitoringData', state.sessionToken)
+      .then(handleMonitoringData)
+      .catch(handleError);
   }
 
   function handleMonitoringData(result) {
@@ -904,17 +979,8 @@
       return parseNumeric(b.age) - parseNumeric(a.age);
     }
 
-    // SEMUA KONDISI: prioritaskan tingkat HAR tertinggi terlebih dahulu,
-    // lalu jumlah kondisi aktif, kemudian beban dan unbalance.
-    // CENTRAL KONDISI saat ini hanya menyediakan satu status/prioritas gabungan
-    // per gardu, bukan prioritas P0 masing-masing kondisi. Karena itu jumlah
-    // kondisi P0 individual belum dapat dihitung secara valid dari sumber ini.
     const rankDiff = priorityRank(a.status) - priorityRank(b.status);
     if (rankDiff !== 0) return rankDiff;
-
-    const conditionCountDiff = (b.conditions || []).length - (a.conditions || []).length;
-    if (conditionCountDiff !== 0) return conditionCountDiff;
-
     const loadDiff = parseNumeric(b.load) - parseNumeric(a.load);
     if (loadDiff !== 0) return loadDiff;
     return parseNumeric(b.unbalance) - parseNumeric(a.unbalance);
