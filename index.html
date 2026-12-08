@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --navy: #12345a;
+      --blue: #24558a;
+      --bg: #f3f6fa;
+      --text: #233247;
+      --muted: #718096;
+      --border: #e2e8f0;
+      --red: #dc2626;
+      --orange: #d97706;
+      --green: #16834a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+    }
+    button, select, input { font: inherit; }
+    button:focus-visible, select:focus-visible, input:focus-visible, tr:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(36, 85, 138, .28);
+      outline-offset: 2px;
+    }
+    .header {
+      background: var(--navy);
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand-name { font-size: 23px; font-weight: 700; letter-spacing: .3px; }
+    .brand-subtitle { margin-top: 5px; font-size: 12px; letter-spacing: 1px; color: #d3e2f2; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .user-info { text-align: right; line-height: 1.65; font-size: 12px; }
+    .user-role { color: #c6d9ed; font-weight: 700; }
+    .btn-header { color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); }
+    .btn-header:hover { background: rgba(255,255,255,.2); }
+    .btn-header[hidden] { display: none !important; }
+    .container { max-width: 1800px; margin: auto; padding: 24px 28px 40px; }
+    .page-heading, .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .page-heading { margin-bottom: 20px; }
+    .page-title { font-size: 21px; font-weight: 700; }
+    .page-description { color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .refresh-info { display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: 12px; }
+    .btn { border: 0; border-radius: 7px; padding: 10px 15px; cursor: pointer; font-weight: 600; transition: background .15s, opacity .15s; }
+    .btn-primary { color: #fff; background: var(--blue); }
+    .btn-primary:hover { background: #173e68; }
+    .btn-secondary { color: #334155; background: #edf2f7; border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    .filter-panel, .table-panel, .detail-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 2px 7px rgba(15, 40, 70, .035);
+    }
+    .filter-panel { padding: 18px 20px; margin-bottom: 22px; }
+    .filter-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; }
+    .filter-title { font-size: 15px; font-weight: 700; }
+    .filter-subtitle { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: minmax(190px, 1fr) minmax(230px, 1.2fr) minmax(190px, 1fr) auto;
+      align-items: end;
+      gap: 13px;
+    }
+    .filter-group label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 7px; }
+    .filter-group select, .filter-group input {
+      width: 100%; height: 42px; border: 1px solid #cbd5e1; border-radius: 7px;
+      background: #fff; padding: 0 12px; color: #26374b; outline: none;
+    }
+    .filter-group select:focus, .filter-group input:focus { border-color: #3975ae; box-shadow: 0 0 0 3px rgba(57,117,174,.12); }
+    .filter-actions { display: flex; gap: 8px; }
+
+    .section-heading { margin: 22px 0 13px; }
+    .table-section-heading {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+    }
+    .selected-condition-label {
+      justify-self: center;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      padding: 6px 13px;
+      border: 1px solid #d7e3ef;
+      border-radius: 20px;
+      background: #edf4fa;
+      white-space: nowrap;
+    }
+    .section-title { font-size: 17px; font-weight: 700; }
+    .kpi-heading { font-size: 16px; font-weight: 700; }
+    .table-summary { color: var(--muted); font-size: 12px; }
+    .table-heading-tools { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .sort-header {
+      display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+      padding: 0; border: 0; background: transparent; color: inherit;
+      font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+    }
+    .sort-header:hover { color: #dbeafe; }
+    .sort-header:focus-visible { outline: 2px solid #bfdbfe; outline-offset: 3px; border-radius: 3px; }
+    .sort-indicator { display: inline-block; min-width: 11px; color: #c5d6e8; font-size: 11px; }
+    .sort-header.is-active .sort-indicator { color: #fff; font-weight: 700; }
+    .mobile-sort-controls { display: none; align-items: center; gap: 6px; }
+    .mobile-sort-controls label { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .mobile-sort-select { max-width: 160px; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--text); font-size: 11px; }
+    .sort-direction-btn { height: 32px; min-width: 38px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: #334155; cursor: pointer; }
+    .sort-direction-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 13px; margin-bottom: 23px; }
+    .kpi {
+      background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--kpi-color, #64748b);
+      border-radius: 9px; padding: 15px 18px; min-height: 106px; box-shadow: 0 2px 6px rgba(15,40,70,.025);
+    }
+    .kpi-button {
+      display: block; width: 100%; color: inherit; font: inherit; text-align: left;
+      cursor: pointer; appearance: none; transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .kpi-button:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(15,40,70,.10); }
+    .kpi-button:focus-visible { outline: 3px solid rgba(57,117,174,.35); outline-offset: 2px; }
+    .kpi-button.is-active { box-shadow: 0 0 0 2px var(--kpi-color, #3975ae), 0 4px 12px rgba(15,40,70,.08); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-label { color: #526176; font-size: 12px; font-weight: 700; line-height: 1.4; }
+    .kpi-icon { font-size: 18px; }
+    .kpi-value { font-size: 28px; font-weight: 700; margin-top: 8px; color: var(--kpi-color, var(--navy)); }
+    .kpi-foot { font-size: 10px; margin-top: 2px; color: var(--muted); }
+
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; gap: 16px; }
+    .table-panel, .detail-panel { min-width: 0; overflow: hidden; }
+    .table-scroll { width: 100%; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+    thead { background: var(--navy); color: #fff; }
+    th { text-align: left; padding: 12px 9px; font-weight: 600; white-space: normal; line-height: 1.35; }
+    td { padding: 11px 9px; border-bottom: 1px solid #edf0f4; color: #334155; overflow-wrap: anywhere; line-height: 1.4; }
+    tbody tr { cursor: pointer; transition: background .12s; }
+    tbody tr:hover { background: #f2f7fc; }
+    tbody tr.selected { background: #e7f0fa; box-shadow: inset 3px 0 0 var(--blue); }
+    tbody tr:last-child td { border-bottom: 0; }
+    th:nth-child(1), td:nth-child(1) { width: 42px; text-align: center; }
+    th:nth-child(2), td:nth-child(2) { width: 88px; }
+    th:nth-child(3), td:nth-child(3) { width: 76px; }
+    th:nth-child(4), td:nth-child(4) { width: 156px; }
+    th:nth-child(5), td:nth-child(5) { width: 76px; }
+    th:nth-child(6), td:nth-child(6) { width: 72px; }
+    th:nth-child(7), td:nth-child(7) { width: 82px; }
+    th:nth-child(8), td:nth-child(8) { width: 170px; }
+    td:nth-child(2) { font-weight: 700; color: #1c5b94; }
+    .condition-text { color: #334155; }
+    .priority { display: inline-block; border-radius: 5px; padding: 5px 7px; font-size: 10px; font-weight: 700; line-height: 1.35; }
+    .p0, .p1 { background: #fee2e2; color: #b91c1c; }
+    .p2 { background: #ffedd5; color: #c2410c; }
+    .p3 { background: #dbeafe; color: #1d4ed8; }
+    .p4, .p-other { background: #e2e8f0; color: #475569; }
+    .table-footer { padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; }
+    .pagination { display: flex; align-items: center; gap: 7px; }
+    .page-btn { min-width: 30px; height: 28px; padding: 0 8px; border: 1px solid var(--border); background: #fff; color: #334155; border-radius: 5px; cursor: pointer; }
+    .page-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .page-number { min-width: 76px; text-align: center; }
+    .empty-state { text-align: center; padding: 36px 15px; color: var(--muted); }
+
+    .detail-panel { position: sticky; top: 14px; }
+    .detail-header { padding: 15px 17px; color: #fff; background: var(--navy); display: flex; justify-content: space-between; align-items: center; }
+    .detail-header-title { font-size: 14px; font-weight: 700; }
+    .detail-body { padding: 17px; }
+    .detail-empty { text-align: center; color: var(--muted); padding: 31px 9px; line-height: 1.65; font-size: 12px; }
+    .detail-empty-icon { font-size: 28px; margin-bottom: 8px; }
+    .detail-code { font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .detail-feeder { color: var(--muted); font-size: 12px; margin-bottom: 13px; }
+    .detail-section { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+    .detail-section-title { font-size: 10px; font-weight: 700; letter-spacing: .4px; color: var(--muted); margin-bottom: 9px; }
+    .detail-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin: 9px 0; font-size: 12px; }
+    .detail-row span:first-child { color: var(--muted); }
+    .detail-row strong { text-align: right; }
+    .detail-condition { background: #eff5fb; padding: 10px; border-radius: 6px; line-height: 1.5; font-size: 12px; }
+    .map-link {
+      display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 12px;
+      border: 1px solid #cbdceb; border-radius: 7px; background: #f2f7fc; color: #1d5d91;
+      text-decoration: none; font-size: 12px; font-weight: 700;
+    }
+    .map-link:hover { background: #e5f0fa; text-decoration: underline; }
+    .map-unavailable { color: var(--muted); font-size: 12px; }
+
+    .app-message { display: none; padding: 11px 14px; border-radius: 7px; margin-bottom: 14px; font-size: 12px; }
+    .app-message.error { display: block; background: #fff0f0; color: #b42318; border: 1px solid #f4cccc; }
+    .app-message.info { display: block; background: #eaf2fa; color: #315778; }
+    .loading { color: var(--muted); padding: 24px; text-align: center; }
+
+    .startup-gate {
+      position: fixed; inset: 0; z-index: 11000; display: flex;
+      align-items: center; justify-content: center; padding: 20px;
+      background: #f3f6fa;
+    }
+    .startup-gate[hidden] { display: none !important; }
+    .startup-card {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      color: #526176; font-size: 13px; text-align: center;
+    }
+    .startup-spinner {
+      width: 32px; height: 32px; border: 3px solid #dbe5ef;
+      border-top-color: #24558a; border-radius: 50%;
+      animation: startup-spin .8s linear infinite;
+    }
+    @keyframes startup-spin { to { transform: rotate(360deg); } }
+
+    .toast-message {
+      position: fixed; z-index: 12000; top: 18px; right: 18px;
+      display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100vw - 36px));
+      padding: 13px 17px; border: 1px solid #b7e4c7; border-radius: 9px;
+      background: #effaf2; color: #17643a; box-shadow: 0 8px 28px rgba(15,40,70,.16);
+      font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(-8px);
+      pointer-events: none; transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast-message.show { opacity: 1; transform: translateY(0); }
+    .toast-message[hidden] { display: none !important; }
+    .toast-icon { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px;
+      border-radius: 50%; background: #d5f3df; font-size: 14px; }
+
+    .logout-confirm {
+      position: fixed; inset: 0; z-index: 10500; display: flex;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(10, 29, 52, .58); backdrop-filter: blur(3px);
+    }
+    .logout-confirm[hidden] { display: none !important; }
+    .logout-confirm-card {
+      width: min(100%, 360px); padding: 24px; border-radius: 12px;
+      background: #fff; box-shadow: 0 18px 55px rgba(0,0,0,.24); text-align: center;
+    }
+    .logout-confirm-icon {
+      display: grid; place-items: center; width: 46px; height: 46px;
+      margin: 0 auto 13px; border-radius: 50%; background: #edf3f9;
+      color: var(--navy); font-size: 21px; font-weight: 700;
+    }
+    .logout-confirm-title { margin: 0 0 7px; color: var(--navy); font-size: 17px; }
+    .logout-confirm-question { margin: 0; color: #526176; font-size: 13px; line-height: 1.55; }
+    .logout-confirm-actions { display: flex; justify-content: center; gap: 10px; margin-top: 21px; }
+    .logout-confirm-actions .btn { min-width: 88px; }
+    .btn-danger { color: #fff; background: #c62828; }
+    .btn-danger:hover { background: #a91f1f; }
+
+    .login-gate {
+      position: fixed; inset: 0; z-index: 10000; display: flex;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(10, 29, 52, .78); backdrop-filter: blur(5px);
+    }
+    .login-gate[hidden] { display: none !important; }
+    .login-card {
+      width: min(100%, 390px); background: #fff; border-radius: 13px;
+      padding: 30px; box-shadow: 0 18px 60px rgba(0,0,0,.24);
+    }
+    .login-mark { color: #59718d; font-size: 10px; letter-spacing: 1.7px; font-weight: 700; }
+    .login-card h1 { color: var(--navy); font-size: 22px; margin: 10px 0 7px; }
+    .login-description { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0 0 22px; }
+    .login-label { display: block; color: #475569; font-size: 11px; font-weight: 700; margin-bottom: 7px; }
+    .pin-input {
+      width: 100%; height: 46px; border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: 0 13px; font-size: 18px; letter-spacing: 4px; outline: none;
+    }
+    .pin-input:focus { border-color: #3975ae; box-shadow: 0 0 0 3px rgba(57,117,174,.12); }
+    .login-submit { width: 100%; margin-top: 14px; height: 43px; }
+    .login-message { min-height: 20px; margin-top: 12px; font-size: 11px; line-height: 1.5; color: var(--muted); }
+    .login-message.error { color: #b42318; }
+    .login-message.success { color: #16834a; }
+
+    @media (max-width: 1120px) {
+      .content-grid { grid-template-columns: minmax(0, 1fr) 300px; }
+      .filter-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 900px) {
+      .content-grid { grid-template-columns: 1fr; }
+      .detail-panel { position: static; }
+    }
+    @media (max-width: 680px) {
+      .header { padding: 15px 16px; gap: 10px; }
+      .brand-name { font-size: 19px; }
+      .brand-subtitle { font-size: 10px; }
+      .header-actions { gap: 7px; }
+      .user-info { font-size: 10px; max-width: 48%; overflow-wrap: anywhere; }
+      .btn-header { padding: 8px 10px; font-size: 10px; }
+      .login-card { padding: 24px 21px; }
+      .container { padding: 17px 12px 28px; }
+      .page-title { font-size: 19px; }
+      .page-heading { align-items: flex-start; }
+      .refresh-info { width: 100%; justify-content: space-between; }
+      .filter-panel { padding: 15px 13px; }
+      .filter-grid { grid-template-columns: 1fr; gap: 11px; }
+      .filter-actions .btn { width: 100%; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .kpi { padding: 12px; min-height: 94px; }
+      .kpi-label { font-size: 10px; }
+      .kpi-value { font-size: 24px; }
+      .kpi-icon { font-size: 16px; }
+      .table-section-heading { grid-template-columns: 1fr auto; row-gap: 9px; }
+      .table-section-heading .section-title { grid-column: 1 / -1; }
+      .selected-condition-label { grid-column: 1; grid-row: 2; justify-self: start; font-size: 11px; }
+      .table-heading-tools { grid-column: 2; grid-row: 2; width: auto; justify-content: flex-end; }
+      .table-summary { display: none; }
+      .mobile-sort-controls { display: flex; }
+      .table-scroll { overflow: visible; }
+      table { display: block; width: 100%; min-width: 0; table-layout: auto; }
+      thead { display: none; }
+      tbody { display: grid; gap: 9px; padding: 9px; background: #f7f9fc; }
+      tbody tr { display: block; background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; padding: 5px 11px; }
+      tbody tr.selected { border-color: #7da7cf; box-shadow: inset 3px 0 0 var(--blue); }
+      tbody td { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; width: 100% !important; padding: 7px 2px; border-bottom: 1px solid #eef1f5; text-align: right !important; font-size: 11px; }
+      tbody td:last-child { border-bottom: 0; }
+      tbody td::before { content: attr(data-label); color: var(--muted); font-weight: 600; text-align: left; flex: 0 0 40%; }
+      tbody td:nth-child(1) { display: none; }
+      tbody td:nth-child(2) { font-size: 13px; }
+      tbody td:nth-child(2)::before { content: 'KODE GARDU'; }
+      tbody td:nth-child(4) { text-align: right !important; }
+      tbody td:nth-child(8) { justify-content: space-between; }
+      .priority { white-space: normal; text-align: right; }
+      .table-footer { flex-wrap: wrap; }
+      .section-title { font-size: 16px; }
+      .detail-body { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div>
+    <div class="brand-name">KONDISI GARDU</div>
+    <div class="brand-subtitle">PLN ULP GUNUNGSITOLI</div>
+  </div>
+  <div class="header-actions">
+    <div class="user-info" id="userInfo">Belum login</div>
+    <button class="btn btn-header" id="logoutBtn" type="button" onclick="openLogoutConfirmation()" hidden>Keluar</button>
+  </div>
+</header>
+
+<section class="startup-gate" id="startupGate" aria-live="polite">
+  <div class="startup-card">
+    <div class="startup-spinner" aria-hidden="true"></div>
+    <div>Selamat datang. Mempersiapkan data untuk Anda.</div>
+  </div>
+</section>
+
+<div class="toast-message" id="toastMessage" role="status" aria-live="polite" hidden>
+  <span class="toast-icon" aria-hidden="true">✓</span>
+  <span id="toastText">Login berhasil.</span>
+</div>
+
+<section class="logout-confirm" id="logoutConfirm" role="alertdialog" aria-modal="true" aria-labelledby="logoutConfirmTitle" aria-describedby="logoutConfirmQuestion" hidden>
+  <div class="logout-confirm-card">
+    <div class="logout-confirm-icon" aria-hidden="true">?</div>
+    <h2 class="logout-confirm-title" id="logoutConfirmTitle">Konfirmasi Keluar</h2>
+    <p class="logout-confirm-question" id="logoutConfirmQuestion">Apakah kamu sudah mau keluar?</p>
+    <div class="logout-confirm-actions">
+      <button class="btn btn-secondary" id="logoutCancelBtn" type="button" onclick="cancelLogout()">Tidak</button>
+      <button class="btn btn-danger" id="logoutConfirmBtn" type="button" onclick="confirmLogout()">Ya</button>
+    </div>
+  </div>
+</section>
+
+<section class="login-gate" id="loginGate" hidden aria-modal="true" role="dialog" aria-labelledby="loginTitle">
+  <form class="login-card" id="pinForm">
+    <div class="login-mark">ULP GUNUNGSITOLI</div>
+    <h1 id="loginTitle">KONDISI GARDU</h1>
+    <p class="login-description">Masukkan PIN akses untuk membuka dashboard monitoring.</p>
+    <label class="login-label" for="pinInput">PIN AKSES</label>
+    <input
+      id="pinInput"
+      class="pin-input"
+      type="password"
+      inputmode="numeric"
+      autocomplete="current-password"
+      placeholder="Masukkan PIN"
+    >
+    <button class="btn btn-primary login-submit" id="loginBtn" type="submit">Masuk</button>
+    <div class="login-message" id="loginMessage" role="status" aria-live="polite"></div>
+  </form>
+</section>
+
+<main class="container" id="mainContainer" hidden>
+  <div class="page-heading">
+    <div>
+      <div class="page-title">Dashboard Operasional</div>
+      <div class="page-description">Pemantauan kondisi gardu distribusi ULP Gunungsitoli</div>
+    </div>
+    <div class="refresh-info">
+      <span id="lastRefresh">Belum diperbarui</span>
+      <button class="btn btn-primary" id="refreshBtn" onclick="refreshData()">↻ Refresh Data</button>
+    </div>
+  </div>
+
+  <div id="appMessage" class="app-message"></div>
+
+  <section class="filter-panel">
+    <div class="filter-heading">
+      <div>
+        <div class="filter-title">Filter Monitoring</div>
+        <div class="filter-subtitle">Pilih penyulang, kondisi, atau cari kode gardu</div>
+      </div>
+    </div>
+    <div class="filter-grid">
+      <div class="filter-group">
+        <label for="feederFilter">PENYULANG</label>
+        <select id="feederFilter" disabled><option value="">Memuat penyulang...</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="conditionFilter">JENIS KONDISI</label>
+        <select id="conditionFilter" disabled><option value="">Memuat kondisi...</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="searchInput">PENCARIAN GARDU</label>
+        <input id="searchInput" type="search" placeholder="Cari kode gardu..." autocomplete="off" disabled>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-secondary" id="resetBtn" onclick="resetFilters()" disabled>Reset</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-heading">
+    <div class="kpi-heading">Ringkasan Kondisi Gardu</div>
+    <div class="table-summary" id="kpiScope">Semua penyulang</div>
+  </div>
+  <section class="kpi-grid" id="kpiGrid">
+    <div class="loading">Memuat ringkasan kondisi...</div>
+  </section>
+
+  <div class="section-heading table-section-heading">
+    <div class="section-title">Daftar Monitoring Gardu</div>
+    <div class="selected-condition-label" id="selectedConditionLabel">Kondisi: SEMUA KONDISI</div>
+    <div class="table-heading-tools">
+      <div class="mobile-sort-controls">
+        <label for="mobileSortSelect">Urutkan</label>
+        <select class="mobile-sort-select" id="mobileSortSelect" aria-label="Urutkan daftar gardu">
+          <option value="">Urutan Default</option>
+          <option value="code">Kode Gardu</option>
+          <option value="feeder">Penyulang</option>
+          <option value="condition">Jenis Kondisi</option>
+          <option value="capacity">Kapasitas</option>
+          <option value="load">Beban</option>
+          <option value="unbalance">Unbalance</option>
+          <option value="status">Status / Prioritas HAR</option>
+        </select>
+        <button class="sort-direction-btn" id="mobileSortDirection" type="button" aria-label="Ubah arah pengurutan" title="Ubah arah pengurutan" disabled>↑</button>
+      </div>
+      <div class="table-summary" id="tableSummary">Memuat data...</div>
+    </div>
+  </div>
+
+  <section class="content-grid">
+    <div class="table-panel">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="code"><span>Kode Gardu</span><span class="sort-indicator">↕</span></button></th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="feeder"><span>Penyulang</span><span class="sort-indicator">↕</span></button></th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="condition"><span>Jenis Kondisi</span><span class="sort-indicator">↕</span></button></th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="capacity"><span>Kapasitas</span><span class="sort-indicator">↕</span></button></th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="load"><span>Beban</span><span class="sort-indicator">↕</span></button></th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="unbalance"><span>Unbalance</span><span class="sort-indicator">↕</span></button></th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="status"><span>Status / Prioritas HAR</span><span class="sort-indicator">↕</span></button></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="8" class="loading">Memuat data monitoring...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="tableFooterInfo">Menunggu data</span>
+        <div class="pagination">
+          <button class="page-btn" id="prevPage" onclick="changePage(-1)" disabled>‹</button>
+          <span class="page-number" id="pageInfo">1 / 1</span>
+          <button class="page-btn" id="nextPage" onclick="changePage(1)" disabled>›</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="detail-panel" id="detailPanel">
+      <div class="detail-header"><div class="detail-header-title">DETAIL GARDU</div></div>
+      <div class="detail-body" id="detailBody">
+        <div class="detail-empty">
+          <div class="detail-empty-icon">⌖</div>
+          Pilih salah satu baris gardu untuk melihat informasi lengkap di sini.
+        </div>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script>
+  const state = {
+    sessionToken: '',
+    browserId: '',
+    data: [],
+    feeders: [],
+    conditions: [],
+    filteredData: [],
+    defaultFilteredData: [],
+    sorting: { key: '', direction: 'desc', mode: 'default' },
+    currentPage: 1,
+    pageSize: 25,
+    selectedKey: '',
+    justLoggedIn: false
+  };
+
+  const CONDITION_ORDER = ['OVERLOAD', 'UNBALANCE', 'MIMIR', 'UNDERLOAD'];
+  const CONDITION_COLORS = {
+    OVERLOAD: '#dc2626',
+    UNBALANCE: '#d97706',
+    MIMIR: '#2563eb',
+    UNDERLOAD: '#0891b2'
+  };
+  const CONDITION_ICONS = {
+    OVERLOAD: '⚡',
+    UNBALANCE: '⚖️',
+    MIMIR: '💧',
+    UNDERLOAD: '♻️'
+  };
+
+  const SESSION_STORAGE_KEY = 'kondisiGarduSessionToken';
+  const BROWSER_ID_KEY = 'kondisiGarduBrowserId';
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('feederFilter').addEventListener('change', () => applyFilters({ resetSorting: true }));
+    document.getElementById('conditionFilter').addEventListener('change', () => applyFilters({ resetSorting: true }));
+    document.getElementById('searchInput').addEventListener('input', () => applyFilters({ resetSorting: false }));
+    document.querySelectorAll('.sort-header[data-sort-key]').forEach(button => {
+      button.addEventListener('click', () => activateColumnSort(button.dataset.sortKey));
+    });
+    document.getElementById('mobileSortSelect').addEventListener('change', event => {
+      const key = event.target.value;
+      if (!key) {
+        resetColumnSort();
+      } else {
+        setColumnSort(key, 'asc');
+      }
+    });
+    document.getElementById('mobileSortDirection').addEventListener('click', toggleColumnSortDirection);
+    document.getElementById('pinForm').addEventListener('submit', submitPin);
+    window.addEventListener('storage', handleSessionStorageChange);
+    loadApplication();
+  });
+
+  function getBrowserId() {
+    let id = localStorage.getItem(BROWSER_ID_KEY);
+    if (!id) {
+      id = (window.crypto && typeof crypto.randomUUID === 'function')
+        ? crypto.randomUUID()
+        : 'browser-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      localStorage.setItem(BROWSER_ID_KEY, id);
+    }
+    return id;
+  }
+
+  function hideStartupGate() {
+    document.getElementById('startupGate').hidden = true;
+  }
+
+  // Tampilkan layar persiapan ketika server sudah menerima PIN,
+  // agar form PIN kosong tidak sempat terlihat selama validasi sesi.
+  function showStartupGate() {
+    document.getElementById('loginGate').hidden = true;
+    document.getElementById('mainContainer').hidden = true;
+    document.getElementById('startupGate').hidden = false;
+  }
+
+  function loadApplication() {
+    state.browserId = getBrowserId();
+    const savedToken = localStorage.getItem(SESSION_STORAGE_KEY) || sessionStorage.getItem(SESSION_STORAGE_KEY) || '';
+
+    // Migrasikan token sesi versi lama dari sessionStorage ke localStorage.
+    if (savedToken) {
+      localStorage.setItem(SESSION_STORAGE_KEY, savedToken);
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    }
+
+    if (!savedToken) {
+      hideStartupGate();
+      showLoginGate('');
+      return;
+    }
+
+    // Jangan tampilkan form PIN selama server masih memeriksa sesi yang tersimpan.
+    state.sessionToken = savedToken;
+    google.script.run
+      .withSuccessHandler(handleBootstrap)
+      .withFailureHandler(handleBootstrapError)
+      .getAppBootstrap(state.sessionToken);
+  }
+
+  // Sinkronkan login/logout antar-tab pada browser yang sama.
+  function handleSessionStorageChange(event) {
+    if (event.key !== SESSION_STORAGE_KEY) return;
+
+    const nextToken = event.newValue || '';
+    if (!nextToken) {
+      if (state.sessionToken) {
+        state.sessionToken = '';
+        state.justLoggedIn = false;
+        state.data = [];
+        state.filteredData = [];
+        showLoginGate('Sesi telah diakhiri. Masukkan PIN untuk melanjutkan.');
+      }
+      return;
+    }
+
+    if (nextToken === state.sessionToken) return;
+
+    state.sessionToken = nextToken;
+    state.justLoggedIn = false;
+    google.script.run
+      .withSuccessHandler(handleBootstrap)
+      .withFailureHandler(handleBootstrapError)
+      .getAppBootstrap(state.sessionToken);
+  }
+
+  function showLoginGate(message) {
+    hideStartupGate();
+    document.getElementById('mainContainer').hidden = true;
+    const gate = document.getElementById('loginGate');
+    gate.hidden = false;
+    document.getElementById('logoutBtn').hidden = true;
+    document.getElementById('userInfo').textContent = 'Belum login';
+    const messageBox = document.getElementById('loginMessage');
+    messageBox.textContent = message || '';
+    messageBox.className = 'login-message' + (message ? ' error' : '');
+    window.setTimeout(() => document.getElementById('pinInput').focus(), 50);
+  }
+
+  function hideLoginGate() {
+    // Sembunyikan layar pembuka setelah sesi berhasil divalidasi.
+    // Tanpa baris ini, startupGate tetap menutupi dashboard ketika token lama masih aktif.
+    hideStartupGate();
+    document.getElementById('loginGate').hidden = true;
+    document.getElementById('mainContainer').hidden = false;
+    document.getElementById('userInfo').innerHTML = '<strong>Sesi PIN aktif</strong><br><span class="user-role">Akses terverifikasi</span>';
+    document.getElementById('logoutBtn').hidden = false;
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById('toastMessage');
+    document.getElementById('toastText').textContent = message;
+    toast.hidden = false;
+    requestAnimationFrame(() => toast.classList.add('show'));
+    window.setTimeout(() => {
+      toast.classList.remove('show');
+      window.setTimeout(() => { toast.hidden = true; }, 250);
+    }, 2000);
+  }
+
+  function submitPin(event) {
+    event.preventDefault();
+    const input = document.getElementById('pinInput');
+    const button = document.getElementById('loginBtn');
+    const message = document.getElementById('loginMessage');
+    const pin = input.value.trim();
+
+    button.disabled = true;
+    button.textContent = 'Memeriksa...';
+    message.textContent = '';
+    message.className = 'login-message';
+
+    google.script.run
+      .withSuccessHandler(result => {
+        button.disabled = false;
+        button.textContent = 'Masuk';
+
+        if (!result || !result.success || !result.token) {
+          message.textContent = result?.locked
+            ? 'Login sementara dibatasi. Silakan coba beberapa saat lagi.'
+            : 'PIN tidak valid. Silakan coba kembali.';
+          message.className = 'login-message error';
+          input.select();
+          return;
+        }
+
+        state.sessionToken = result.token;
+        state.justLoggedIn = true;
+        localStorage.setItem(SESSION_STORAGE_KEY, result.token);
+        sessionStorage.removeItem(SESSION_STORAGE_KEY);
+
+        // PIN sudah diterima server. Sembunyikan form segera sebelum
+        // meminta bootstrap sesi, sehingga tidak muncul form kosong.
+        showStartupGate();
+        input.value = '';
+        google.script.run
+          .withSuccessHandler(handleBootstrap)
+          .withFailureHandler(handleBootstrapError)
+          .getAppBootstrap(state.sessionToken);
+      })
+      .withFailureHandler(error => {
+        button.disabled = false;
+        button.textContent = 'Masuk';
+        message.textContent = 'Login belum dapat diproses. Silakan coba kembali.';
+        message.className = 'login-message error';
+      })
+      .loginWithPin(pin, state.browserId);
+  }
+
+  function handleBootstrap(result) {
+    if (!result || !result.authorized) {
+      state.sessionToken = '';
+      state.justLoggedIn = false;
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      showLoginGate(result?.message || 'Sesi tidak valid. Silakan masukkan PIN kembali.');
+      return;
+    }
+
+    hideLoginGate();
+    if (state.justLoggedIn) {
+      state.justLoggedIn = false;
+      showToast('PIN benar. Selamat datang.');
+    }
+    refreshData();
+  }
+
+  function handleBootstrapError(error) {
+    state.sessionToken = '';
+    state.justLoggedIn = false;
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    const message = error && error.message
+      ? error.message
+      : 'Gagal memeriksa sesi. Periksa koneksi lalu coba kembali.';
+    showLoginGate(message);
+  }
+
+  function openLogoutConfirmation() {
+    const dialog = document.getElementById('logoutConfirm');
+    document.getElementById('logoutConfirmBtn').disabled = false;
+    dialog.hidden = false;
+    document.getElementById('logoutCancelBtn').focus();
+  }
+
+  function cancelLogout() {
+    document.getElementById('logoutConfirm').hidden = true;
+    document.getElementById('logoutBtn').focus();
+  }
+
+  function confirmLogout() {
+    document.getElementById('logoutConfirm').hidden = true;
+    const confirmButton = document.getElementById('logoutConfirmBtn');
+    confirmButton.disabled = true;
+    logoutApp();
+  }
+
+  function logoutApp() {
+    const token = state.sessionToken;
+    state.sessionToken = '';
+    state.justLoggedIn = false;
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    state.data = [];
+    state.filteredData = [];
+
+    google.script.run
+      .withSuccessHandler(() => showLoginGate('Kamu telah keluar dari Kartu Keluarga.'))
+      .withFailureHandler(() => showLoginGate('Kamu telah keluar dari Kartu Keluarga.'))
+      .logoutFromWebApp(token);
+  }
+
+  function refreshData() {
+    const button = document.getElementById('refreshBtn');
+    button.disabled = true;
+    button.textContent = 'Memuat...';
+    hideMessage();
+
+    google.script.run
+      .withSuccessHandler(handleMonitoringData)
+      .withFailureHandler(handleError)
+      .getMonitoringData(state.sessionToken);
+  }
+
+  function handleMonitoringData(result) {
+    const button = document.getElementById('refreshBtn');
+    button.disabled = false;
+    button.textContent = '↻ Refresh Data';
+
+    if (!result || !result.success) {
+      showMessage('Data monitoring gagal dibaca.', 'error');
+      return;
+    }
+
+    state.data = (result.data || []).map(row => ({
+      ...row,
+      conditions: Array.isArray(row.conditions) ? row.conditions : splitConditionText(row.condition),
+      mapsUrl: row.mapsUrl || ''
+    }));
+
+    state.feeders = [...new Set(state.data.map(row => row.feeder).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'id'));
+
+    state.conditions = [...new Set(state.data.flatMap(row => row.conditions))]
+      .sort((a, b) => {
+        const ai = CONDITION_ORDER.indexOf(a);
+        const bi = CONDITION_ORDER.indexOf(b);
+        if (ai !== -1 && bi !== -1) return ai - bi;
+        if (ai !== -1) return -1;
+        if (bi !== -1) return 1;
+        return a.localeCompare(b, 'id');
+      });
+
+    populateFilters();
+    document.getElementById('lastRefresh').textContent = 'Diperbarui: ' + new Date().toLocaleTimeString('id-ID');
+    applyFilters({ resetSorting: true });
+    showMessage(state.data.length.toLocaleString('id-ID') + ' baris data berhasil dimuat.', 'info');
+  }
+
+  function populateFilters() {
+    const feederSelect = document.getElementById('feederFilter');
+    const conditionSelect = document.getElementById('conditionFilter');
+
+    feederSelect.innerHTML = '<option value="">SEMUA PENYULANG</option>' + state.feeders.map(feeder =>
+      `<option value="${escapeHtml(feeder)}">${escapeHtml(feeder)}</option>`
+    ).join('');
+
+    conditionSelect.innerHTML = '<option value="">SEMUA KONDISI</option>' + state.conditions.map(condition =>
+      `<option value="${escapeHtml(condition)}">${escapeHtml(condition)}</option>`
+    ).join('');
+
+    feederSelect.disabled = false;
+    conditionSelect.disabled = false;
+    document.getElementById('searchInput').disabled = false;
+    document.getElementById('resetBtn').disabled = false;
+  }
+
+  function applyFilters(options = {}) {
+    const resetSorting = options.resetSorting !== false;
+    const feeder = document.getElementById('feederFilter').value;
+    const condition = document.getElementById('conditionFilter').value;
+    const search = document.getElementById('searchInput').value.trim().toLowerCase();
+
+    if (resetSorting) state.sorting = { key: '', direction: 'desc', mode: 'default' };
+
+    const feederRows = state.data.filter(row => !feeder || row.feeder === feeder);
+    renderKPI(feederRows);
+
+    const filtered = feederRows.filter(row => {
+      const matchCondition = !condition || row.conditions.includes(condition);
+      const searchable = [row.code, row.feeder, row.condition, row.status].join(' ').toLowerCase();
+      return matchCondition && (!search || searchable.includes(search));
+    });
+
+    state.defaultFilteredData = [...filtered].sort((a, b) => compareDefaultRows(a, b, condition));
+    state.filteredData = getCurrentlySortedRows();
+    state.currentPage = 1;
+    state.selectedKey = '';
+    resetDetail();
+    updateSortControls();
+    renderTable();
+
+    document.getElementById('tableSummary').textContent =
+      state.filteredData.length.toLocaleString('id-ID') + ' gardu ditampilkan';
+    document.getElementById('kpiScope').textContent = feeder ? 'Penyulang: ' + feeder : 'Semua penyulang';
+  }
+
+  function compareDefaultRows(a, b, selectedCondition) {
+    const condition = String(selectedCondition || '').toUpperCase();
+
+    if (condition === 'OVERLOAD') {
+      const rankDiff = overloadSortRank(a.load) - overloadSortRank(b.load);
+      if (rankDiff !== 0) return rankDiff;
+      return parseNumeric(b.load) - parseNumeric(a.load);
+    }
+
+    if (condition === 'UNBALANCE') {
+      const rankDiff = unbalanceSortRank(a.unbalance) - unbalanceSortRank(b.unbalance);
+      if (rankDiff !== 0) return rankDiff;
+      return parseNumeric(b.unbalance) - parseNumeric(a.unbalance);
+    }
+
+    if (condition === 'MIMIR') {
+      const rankDiff = mimirSortRank(a.status) - mimirSortRank(b.status);
+      if (rankDiff !== 0) return rankDiff;
+      const ageDiff = parseNumeric(b.age) - parseNumeric(a.age);
+      if (ageDiff !== 0) return ageDiff;
+      return parseInspectionDate(a.date) - parseInspectionDate(b.date);
+    }
+
+    if (condition === 'UNDERLOAD') {
+      const aCheck = String(a.status || '').toUpperCase().includes('PERIKSA');
+      const bCheck = String(b.status || '').toUpperCase().includes('PERIKSA');
+      if (aCheck !== bCheck) return aCheck ? -1 : 1;
+      const loadDiff = parseNumeric(a.load) - parseNumeric(b.load);
+      if (loadDiff !== 0) return loadDiff;
+      return parseNumeric(b.age) - parseNumeric(a.age);
+    }
+
+    // SEMUA KONDISI: prioritaskan tingkat HAR tertinggi terlebih dahulu,
+    // lalu jumlah kondisi aktif, kemudian beban dan unbalance.
+    // CENTRAL KONDISI saat ini hanya menyediakan satu status/prioritas gabungan
+    // per gardu, bukan prioritas P0 masing-masing kondisi. Karena itu jumlah
+    // kondisi P0 individual belum dapat dihitung secara valid dari sumber ini.
+    const rankDiff = priorityRank(a.status) - priorityRank(b.status);
+    if (rankDiff !== 0) return rankDiff;
+
+    const conditionCountDiff = (b.conditions || []).length - (a.conditions || []).length;
+    if (conditionCountDiff !== 0) return conditionCountDiff;
+
+    const loadDiff = parseNumeric(b.load) - parseNumeric(a.load);
+    if (loadDiff !== 0) return loadDiff;
+    return parseNumeric(b.unbalance) - parseNumeric(a.unbalance);
+  }
+
+  function parseRatioValue(value) {
+    if (value === null || value === undefined || String(value).trim() === '') return 0;
+    const parsed = parseNumeric(value);
+    const text = String(value);
+    if (text.includes('%') || Math.abs(parsed) > 2) return parsed / 100;
+    return parsed;
+  }
+
+  function overloadSortRank(value) {
+    const load = parseRatioValue(value);
+    if (load > 1.2) return 0;
+    if (load > 1.1) return 1;
+    if (load > 1.0) return 2;
+    if (load > 0.9) return 3;
+    return 4;
+  }
+
+  function unbalanceSortRank(value) {
+    const unbalance = parseRatioValue(value);
+    if (unbalance > 0.3) return 0;
+    if (unbalance > 0.2) return 1;
+    if (unbalance > 0.15) return 2;
+    if (unbalance > 0.1) return 3;
+    return 4;
+  }
+
+  function mimirSortRank(status) {
+    const value = String(status || '').toUpperCase();
+    if (value.includes('ADA (MENETES)')) return 1;
+    if (value.includes('ADA (MEREMBES)')) return 2;
+    if (/\bADA\b/.test(value)) return 3;
+    if (value.includes('PERLU VERIFIKASI')) return 4;
+    // CENTRAL KONDISI menyimpan satu status utama per gardu.
+    // Jika status utamanya berasal dari kondisi lain, urutan MIMIR
+    // menggunakan usia temuan sebagai pembanding yang tersedia.
+    return 5;
+  }
+
+  function parseInspectionDate(value) {
+    if (value instanceof Date && !Number.isNaN(value.getTime())) return value.getTime();
+    const text = String(value || '').trim();
+    if (!text) return 0;
+
+    let match = text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+    if (match) return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1])).getTime();
+
+    const parsed = Date.parse(text);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+
+  function getCurrentlySortedRows() {
+    const rows = [...state.defaultFilteredData];
+    const key = state.sorting.key;
+    if (!key || state.sorting.mode === 'default') return rows;
+
+    const originalOrder = new Map(rows.map((row, index) => [row, index]));
+    rows.sort((a, b) => {
+      const aValue = getColumnSortValue(a, key);
+      const bValue = getColumnSortValue(b, key);
+
+      // Nilai kosong selalu di bagian bawah, baik ascending maupun descending.
+      if (aValue === null && bValue !== null) return 1;
+      if (aValue !== null && bValue === null) return -1;
+      if (aValue === null && bValue === null) {
+        return originalOrder.get(a) - originalOrder.get(b);
+      }
+
+      let comparison = compareColumnValues(aValue, bValue, key);
+      if (state.sorting.direction === 'desc') comparison *= -1;
+      if (comparison !== 0) return comparison;
+
+      // Jika nilai kolom sama, pertahankan urutan prioritas default.
+      return originalOrder.get(a) - originalOrder.get(b);
+    });
+    return rows;
+  }
+
+  function getColumnSortValue(row, key) {
+    if (key === 'code' || key === 'feeder' || key === 'condition') {
+      const value = String(row[key] ?? '').trim();
+      return value ? value : null;
+    }
+    if (key === 'capacity' || key === 'load' || key === 'unbalance') {
+      const raw = row[key];
+      if (raw === null || raw === undefined || String(raw).trim() === '') return null;
+      const value = parseNumeric(raw);
+      return Number.isFinite(value) ? value : null;
+    }
+    if (key === 'status') {
+      const value = String(row.status ?? '').trim();
+      return value ? value : null;
+    }
+    return null;
+  }
+
+  function compareColumnValues(a, b, key) {
+    if (key === 'capacity' || key === 'load' || key === 'unbalance') return a - b;
+    if (key === 'status') {
+      const rankDiff = priorityRank(a) - priorityRank(b);
+      if (rankDiff !== 0) return rankDiff;
+    }
+    return String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' });
+  }
+
+  function activateColumnSort(key) {
+    if (!key) return;
+
+    if (state.sorting.key !== key || state.sorting.mode === 'default') {
+      // Klik pertama pada kolom: ascending.
+      state.sorting = { key: key, direction: 'asc', mode: 'asc' };
+    } else if (state.sorting.mode === 'asc') {
+      // Klik kedua pada kolom yang sama: descending.
+      state.sorting = { key: key, direction: 'desc', mode: 'desc' };
+    } else {
+      // Klik ketiga: kembali ke urutan default kondisi terpilih.
+      state.sorting = { key: '', direction: 'asc', mode: 'default' };
+    }
+
+    applyManualSort();
+  }
+
+  function setColumnSort(key, direction) {
+    if (!key) {
+      resetColumnSort();
+      return;
+    }
+    const normalizedDirection = direction === 'desc' ? 'desc' : 'asc';
+    state.sorting = {
+      key: key,
+      direction: normalizedDirection,
+      mode: normalizedDirection
+    };
+    applyManualSort();
+  }
+
+  function toggleColumnSortDirection() {
+    if (!state.sorting.key) return;
+
+    if (state.sorting.mode === 'asc') {
+      state.sorting = {
+        key: state.sorting.key,
+        direction: 'desc',
+        mode: 'desc'
+      };
+    } else if (state.sorting.mode === 'desc') {
+      state.sorting = { key: '', direction: 'asc', mode: 'default' };
+    } else {
+      return;
+    }
+    applyManualSort();
+  }
+
+  function applyManualSort() {
+    state.filteredData = getCurrentlySortedRows();
+    state.currentPage = 1;
+    state.selectedKey = '';
+    resetDetail();
+    updateSortControls();
+    renderTable();
+  }
+
+  function resetColumnSort() {
+    state.sorting = { key: '', direction: 'desc', mode: 'default' };
+    state.filteredData = [...state.defaultFilteredData];
+    state.currentPage = 1;
+    state.selectedKey = '';
+    resetDetail();
+    updateSortControls();
+    renderTable();
+  }
+
+  function updateSortControls() {
+    const key = state.sorting.key;
+    const direction = state.sorting.direction;
+    const selectedCondition = document.getElementById('conditionFilter').value;
+    const conditionLabel = document.getElementById('selectedConditionLabel');
+    if (conditionLabel) {
+      conditionLabel.textContent = 'Kondisi: ' + (selectedCondition || 'SEMUA KONDISI');
+    }
+
+    document.querySelectorAll('.sort-header[data-sort-key]').forEach(button => {
+      const active = button.dataset.sortKey === key;
+      const indicator = button.querySelector('.sort-indicator');
+      button.classList.toggle('is-active', active);
+      if (indicator) indicator.textContent = active ? (direction === 'asc' ? '↑' : '↓') : '↕';
+      const header = button.closest('th');
+      if (header) header.setAttribute('aria-sort', active ? (direction === 'asc' ? 'ascending' : 'descending') : 'none');
+    });
+
+    const mobileSelect = document.getElementById('mobileSortSelect');
+    if (mobileSelect) mobileSelect.value = key || '';
+
+    const directionButton = document.getElementById('mobileSortDirection');
+    if (directionButton) {
+      directionButton.disabled = !key;
+      directionButton.textContent = direction === 'asc' ? '↑' : '↓';
+      directionButton.title = state.sorting.mode === 'asc'
+        ? 'Ascending. Tekan untuk descending.'
+        : 'Descending. Tekan lagi untuk kembali ke urutan default.';
+      directionButton.setAttribute('aria-label', state.sorting.mode === 'asc'
+        ? 'Sedang ascending. Tekan untuk descending.'
+        : 'Sedang descending. Tekan lagi untuk kembali ke urutan default.');
+    }
+  }
+
+  function renderKPI(rows) {
+    const grid = document.getElementById('kpiGrid');
+    const selectedCondition = document.getElementById('conditionFilter').value;
+    const allCount = new Set(rows.map(row => row.code).filter(Boolean)).size;
+
+    const allCard = `
+      <button type="button" class="kpi kpi-button ${selectedCondition ? '' : 'is-active'}"
+        data-kpi-condition="" aria-pressed="${selectedCondition ? 'false' : 'true'}"
+        style="--kpi-color:#365b83">
+        <div class="kpi-top">
+          <div class="kpi-label">SEMUA KONDISI</div>
+          <div class="kpi-icon">▦</div>
+        </div>
+        <div class="kpi-value">${allCount.toLocaleString('id-ID')}</div>
+        <div class="kpi-foot">GARDU</div>
+      </button>
+    `;
+
+    const conditionCards = state.conditions.map(condition => {
+      const count = new Set(rows
+        .filter(row => row.conditions.includes(condition))
+        .map(row => row.code)
+        .filter(Boolean)).size;
+      const color = CONDITION_COLORS[condition] || '#365b83';
+      const icon = CONDITION_ICONS[condition] || '●';
+      const active = selectedCondition === condition;
+      return `
+        <button type="button" class="kpi kpi-button ${active ? 'is-active' : ''}"
+          data-kpi-condition="${escapeHtml(condition)}" aria-pressed="${active ? 'true' : 'false'}"
+          style="--kpi-color:${color}">
+          <div class="kpi-top">
+            <div class="kpi-label">${escapeHtml(condition)}</div>
+            <div class="kpi-icon">${icon}</div>
+          </div>
+          <div class="kpi-value">${count.toLocaleString('id-ID')}</div>
+          <div class="kpi-foot">GARDU</div>
+        </button>
+      `;
+    }).join('');
+
+    grid.innerHTML = allCard + conditionCards;
+    grid.querySelectorAll('[data-kpi-condition]').forEach(card => {
+      card.addEventListener('click', () => {
+        document.getElementById('conditionFilter').value = card.dataset.kpiCondition || '';
+        applyFilters({ resetSorting: true });
+      });
+    });
+  }
+
+  function renderTable() {
+    const body = document.getElementById('tableBody');
+    const totalPages = Math.max(1, Math.ceil(state.filteredData.length / state.pageSize));
+    if (state.currentPage > totalPages) state.currentPage = totalPages;
+    const start = (state.currentPage - 1) * state.pageSize;
+    const pageRows = state.filteredData.slice(start, start + state.pageSize);
+
+    if (!pageRows.length) {
+      body.innerHTML = '<tr><td colspan="8" class="empty-state">Tidak ada gardu yang sesuai dengan filter.</td></tr>';
+    } else {
+      body.innerHTML = pageRows.map((row, index) => {
+        const globalIndex = start + index;
+        const key = rowKey(row);
+        const selected = key === state.selectedKey ? 'selected' : '';
+        return `
+          <tr class="data-row ${selected}" data-row-index="${globalIndex}" tabindex="0" aria-label="Lihat detail ${escapeHtml(row.code)}">
+            <td data-label="No.">${globalIndex + 1}</td>
+            <td data-label="Kode Gardu">${escapeHtml(row.code)}</td>
+            <td data-label="Penyulang">${escapeHtml(row.feeder)}</td>
+            <td data-label="Jenis Kondisi" class="condition-text">${escapeHtml(row.condition)}</td>
+            <td data-label="Kapasitas">${escapeHtml(row.capacity)} kVA</td>
+            <td data-label="Beban">${escapeHtml(row.load)}</td>
+            <td data-label="Unbalance">${escapeHtml(row.unbalance)}</td>
+            <td data-label="Status / Prioritas HAR"><span class="priority ${priorityClass(row.status)}">${escapeHtml(row.status)}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      body.querySelectorAll('tr[data-row-index]').forEach(tr => {
+        const selectRow = () => selectDetail(Number(tr.dataset.rowIndex));
+        tr.addEventListener('click', selectRow);
+        tr.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            selectRow();
+          }
+        });
+      });
+    }
+
+    document.getElementById('tableFooterInfo').textContent =
+      state.filteredData.length.toLocaleString('id-ID') + ' gardu';
+    document.getElementById('pageInfo').textContent = state.currentPage + ' / ' + totalPages;
+    document.getElementById('prevPage').disabled = state.currentPage <= 1;
+    document.getElementById('nextPage').disabled = state.currentPage >= totalPages;
+  }
+
+  function selectDetail(index) {
+    const row = state.filteredData[index];
+    if (!row) return;
+    state.selectedKey = rowKey(row);
+    renderTable();
+    showDetail(row);
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      document.getElementById('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function showDetail(row) {
+    const body = document.getElementById('detailBody');
+    const mapUrl = safeMapUrl(row.mapsUrl);
+    const mapLabel = row.maps || ('Lokasi ' + row.code);
+    const mapMarkup = mapUrl
+      ? `<a class="map-link" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📍</span><span>Buka Lokasi di Google Maps ↗<br><small>${escapeHtml(mapLabel)}</small></span></a>`
+      : '<div class="map-unavailable">📍 Link lokasi belum tersedia pada data sumber.</div>';
+
+    body.innerHTML = `
+      <div class="detail-code">${escapeHtml(row.code)}</div>
+      <div class="detail-feeder">Penyulang ${escapeHtml(row.feeder)}</div>
+      <span class="priority ${priorityClass(row.status)}">${escapeHtml(row.status)}</span>
+
+      <div class="detail-section">
+        <div class="detail-section-title">KONDISI TERIDENTIFIKASI</div>
+        <div class="detail-condition">${escapeHtml(row.condition)}</div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">DATA TEKNIS</div>
+        <div class="detail-row"><span>Kapasitas</span><strong>${escapeHtml(row.capacity)} kVA</strong></div>
+        <div class="detail-row"><span>Beban</span><strong>${escapeHtml(row.load)}</strong></div>
+        <div class="detail-row"><span>Unbalance</span><strong>${escapeHtml(row.unbalance)}</strong></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">INFORMASI INSPEKSI</div>
+        <div class="detail-row"><span>Tanggal</span><strong>${escapeHtml(row.date)}</strong></div>
+        <div class="detail-row"><span>Waktu</span><strong>${escapeHtml(row.time)} WIB</strong></div>
+        <div class="detail-row"><span>Usia kondisi</span><strong>${escapeHtml(row.age)} hari</strong></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">LOKASI GARDU</div>
+        ${mapMarkup}
+      </div>
+    `;
+  }
+
+  function resetDetail() {
+    document.getElementById('detailBody').innerHTML = `
+      <div class="detail-empty">
+        <div class="detail-empty-icon">⌖</div>
+        Pilih salah satu baris gardu untuk melihat informasi lengkap di sini.
+      </div>
+    `;
+  }
+
+  function changePage(direction) {
+    const totalPages = Math.max(1, Math.ceil(state.filteredData.length / state.pageSize));
+    const next = state.currentPage + direction;
+    if (next < 1 || next > totalPages) return;
+    state.currentPage = next;
+    state.selectedKey = '';
+    resetDetail();
+    renderTable();
+  }
+
+  function resetFilters() {
+    document.getElementById('feederFilter').value = '';
+    document.getElementById('conditionFilter').value = '';
+    document.getElementById('searchInput').value = '';
+    applyFilters({ resetSorting: true });
+  }
+
+  function splitConditionText(value) {
+    if (!value) return [];
+    return [...new Set(String(value).split('+').map(item => item.trim()).filter(Boolean))];
+  }
+
+  function rowKey(row) { return [row.code, row.feeder, row.condition].join('|'); }
+
+  function priorityRank(status) {
+    const match = String(status || '').match(/\bP([0-4])\b/i);
+    return match ? Number(match[1]) : 9;
+  }
+
+  function priorityClass(status) {
+    const rank = priorityRank(status);
+    if (rank === 0) return 'p0';
+    if (rank === 1) return 'p1';
+    if (rank === 2) return 'p2';
+    if (rank === 3) return 'p3';
+    if (rank === 4) return 'p4';
+    return 'p-other';
+  }
+
+  function parseNumeric(value) {
+    if (typeof value === 'number') return value;
+    const normalized = String(value || '').replace(/%/g, '').replace(/\./g, '').replace(',', '.').replace(/[^\d.-]/g, '');
+    const number = Number(normalized);
+    return Number.isFinite(number) ? number : 0;
+  }
+
+  function safeMapUrl(value) {
+    if (!value) return '';
+    try {
+      const url = new URL(String(value));
+      const host = url.hostname.toLowerCase();
+      const trustedHost = host === 'google.com' || host.endsWith('.google.com') || host === 'maps.app.goo.gl' || host === 'goo.gl';
+      return url.protocol === 'https:' && trustedHost ? url.href : '';
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function showMessage(message, type) {
+    const element = document.getElementById('appMessage');
+    element.textContent = message;
+    element.className = 'app-message ' + type;
+  }
+
+  function hideMessage() {
+    const element = document.getElementById('appMessage');
+    element.textContent = '';
+    element.className = 'app-message';
+  }
+
+  function handleError(error) {
+    const button = document.getElementById('refreshBtn');
+    if (button) {
+      button.disabled = false;
+      button.textContent = '↻ Refresh Data';
+    }
+
+    const errorMessage = error && error.message
+      ? error.message
+      : 'Terjadi kesalahan saat memuat aplikasi.';
+
+    if (errorMessage.includes('SESI_INVALID')) {
+      state.sessionToken = '';
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      showLoginGate(errorMessage.replace(/^.*SESI_INVALID:\s*/, ''));
+      return;
+    }
+
+    showMessage(errorMessage, 'error');
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function(char) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char];
+    });
+  }
+</script>
+</body>
+</html>
