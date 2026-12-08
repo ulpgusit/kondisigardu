@@ -538,47 +538,39 @@
   const SESSION_STORAGE_KEY = 'kondisiGarduSessionToken';
   const BROWSER_ID_KEY = 'kondisiGarduBrowserId';
 
-  // Transport API: GitHub Pages <-> Apps Script iframe bridge.
+  // Transport API: GitHub Pages -> Apps Script melalui POST form.
+  // HTML Service memakai iframe bertingkat, sehingga postMessage langsung
+  // ke/dari contentWindow iframe luar tidak dapat diandalkan.
   const BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbwCR29A3dEW1cCvJ0mN-bI2MPOpOud0GtnYb7z1wy2pPMoZNrd9N59MTW-ABRMLCM-z/exec';
   const API_METHODS = new Set(['loginWithPin', 'getAppBootstrap', 'getMonitoringData', 'logoutFromWebApp', 'touchSession']);
   const bridgePending = new Map();
+  const BRIDGE_CHANNEL = (() => {
+    const bytes = new Uint8Array(24);
+    window.crypto.getRandomValues(bytes);
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  })();
   let bridgeFrame = null;
-  let bridgeOrigin = '';
-  let bridgeReadyResolve;
-  let bridgeReadyReject;
-  const bridgeReady = new Promise((resolve, reject) => {
-    bridgeReadyResolve = resolve;
-    bridgeReadyReject = reject;
-  });
   let requestSequence = 0;
 
   function initializeBridge() {
     bridgeFrame = document.createElement('iframe');
     bridgeFrame.title = 'Koneksi layanan data';
+    bridgeFrame.name = 'kondisiGarduBridgeFrame';
     bridgeFrame.setAttribute('aria-hidden', 'true');
     bridgeFrame.tabIndex = -1;
     bridgeFrame.style.cssText = 'position:absolute;width:1px;height:1px;left:-10000px;top:-10000px;border:0;';
     window.addEventListener('message', handleBridgeMessage);
     bridgeFrame.src = BRIDGE_URL;
     document.body.appendChild(bridgeFrame);
-    window.setTimeout(() => {
-      if (!bridgeOrigin) bridgeReadyReject(new Error('Koneksi ke layanan data tidak merespons. Periksa deployment Apps Script.'));
-    }, 25000);
   }
 
   function handleBridgeMessage(event) {
-    if (!bridgeFrame || event.source !== bridgeFrame.contentWindow) return;
+    // Respons berasal dari halaman hasil doPost di sandbox Google.
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(event.origin)) return;
     const message = event.data;
-    if (!message || typeof message !== 'object') return;
-
-    if (message.type === 'GARDU_BRIDGE_READY') {
-      if (bridgeOrigin && bridgeOrigin !== event.origin) return;
-      bridgeOrigin = event.origin;
-      bridgeReadyResolve();
-      return;
-    }
-
+    if (!message || typeof message !== 'object' || message.channel !== BRIDGE_CHANNEL) return;
     if (message.type !== 'GARDU_API_RESPONSE' || typeof message.id !== 'string') return;
+
     const pending = bridgePending.get(message.id);
     if (!pending) return;
     bridgePending.delete(message.id);
@@ -589,16 +581,34 @@
 
   async function apiCall(method, ...args) {
     if (!API_METHODS.has(method)) throw new Error('Metode API tidak diizinkan.');
-    await bridgeReady;
+    if (!bridgeFrame) throw new Error('Frame layanan data belum siap.');
+
     const id = 'req-' + (++requestSequence) + '-' + Date.now();
+    const payload = { channel: BRIDGE_CHANNEL, id, method, args };
+
     return new Promise((resolve, reject) => {
       const timeout = window.setTimeout(() => {
         bridgePending.delete(id);
         reject(new Error('Permintaan ke server melewati batas waktu.'));
       }, 30000);
-      bridgePending.set(id, {resolve, reject, timeout});
+      bridgePending.set(id, { resolve, reject, timeout });
+
       try {
-        bridgeFrame.contentWindow.postMessage({type:'GARDU_API_REQUEST', id, method, args}, bridgeOrigin);
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = BRIDGE_URL;
+        form.target = bridgeFrame.name;
+        form.enctype = 'application/x-www-form-urlencoded';
+        form.style.display = 'none';
+
+        const field = document.createElement('input');
+        field.type = 'hidden';
+        field.name = 'payload';
+        field.value = JSON.stringify(payload);
+        form.appendChild(field);
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
       } catch (error) {
         window.clearTimeout(timeout);
         bridgePending.delete(id);
