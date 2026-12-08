@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#12345a">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="logo.png">
   <title>Kondisi Gardu | ULP Gunungsitoli</title>
   <style>
     :root {
@@ -39,6 +42,8 @@
       justify-content: space-between;
       gap: 20px;
     }
+    .brand-lockup { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .brand-logo { width: 48px; height: 48px; object-fit: contain; flex: 0 0 auto; }
     .brand-name { font-size: 23px; font-weight: 700; letter-spacing: .3px; }
     .brand-subtitle { margin-top: 5px; font-size: 12px; letter-spacing: 1px; color: #d3e2f2; }
     .header-actions { display: flex; align-items: center; gap: 12px; }
@@ -267,7 +272,8 @@
       width: min(100%, 390px); background: #fff; border-radius: 13px;
       padding: 30px; box-shadow: 0 18px 60px rgba(0,0,0,.24);
     }
-    .login-mark { color: #59718d; font-size: 10px; letter-spacing: 1.7px; font-weight: 700; }
+    .login-mark { display: flex; justify-content: center; margin-bottom: 12px; }
+    .login-logo { display: block; width: 88px; height: 88px; object-fit: contain; }
     .login-card h1 { color: var(--navy); font-size: 22px; margin: 10px 0 7px; }
     .login-description { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0 0 22px; }
     .login-label { display: block; color: #475569; font-size: 11px; font-weight: 700; margin-bottom: 7px; }
@@ -339,9 +345,12 @@
 <body>
 
 <header class="header">
-  <div>
-    <div class="brand-name">KONDISI GARDU</div>
-    <div class="brand-subtitle">PLN ULP GUNUNGSITOLI</div>
+  <div class="brand-lockup">
+    <img class="brand-logo" src="logo.png" alt="Logo Kondisi Gardu">
+    <div>
+      <div class="brand-name">KONDISI GARDU</div>
+      <div class="brand-subtitle">PLN ULP GUNUNGSITOLI</div>
+    </div>
   </div>
   <div class="header-actions">
     <div class="user-info" id="userInfo">Belum login</div>
@@ -375,7 +384,7 @@
 
 <section class="login-gate" id="loginGate" hidden aria-modal="true" role="dialog" aria-labelledby="loginTitle">
   <form class="login-card" id="pinForm">
-    <div class="login-mark">ULP GUNUNGSITOLI</div>
+    <div class="login-mark"><img class="login-logo" src="logo.png" alt="Logo Kondisi Gardu"></div>
     <h1 id="loginTitle">KONDISI GARDU</h1>
     <p class="login-description">Masukkan PIN akses untuk membuka dashboard monitoring.</p>
     <label class="login-label" for="pinInput">PIN AKSES</label>
