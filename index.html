@@ -1,2692 +1,1494 @@
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Megger Trafo Distribusi</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12345a">
+  <meta name="theme-color" content="#12345a">
+  <link rel="icon" href="./favicon.ico?v=3" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=3">
+  <link rel="icon" type="image/png" sizes="192x192" href="./favicon-192.png?v=3">
+  <link rel="apple-touch-icon" sizes="180x180" href="./favicon-180.png?v=3">
+  <title>Kondisi Gardu | ULP Gunungsitoli</title>
   <style>
     :root {
-      --bg: #e2e8f0;
-      --card: #ffffff;
-      --primary: #093b68;
-      --primary-dark: #052542;
-      --accent: #047857;
-      --accent-dark: #065f46;
-      --offline-btn: #b45309;
-      --offline-btn-dark: #92400e;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
-      --ok: #15803d;
-      --ok-bg: #dcfce7;
-      --info: #1d4ed8;
-      --info-bg: #dbeafe;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #94a3b8;
-      --radius: 14px;
-      --tap: 48px;
+      --navy: #12345a;
+      --blue: #24558a;
+      --bg: #f3f6fa;
+      --text: #233247;
+      --muted: #718096;
+      --border: #e2e8f0;
+      --red: #dc2626;
+      --orange: #d97706;
+      --green: #16834a;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding-bottom: 102px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
     }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: linear-gradient(135deg, #052542 0%, #093b68 60%, #0c4f8a 100%);
+    button, select, input { font: inherit; }
+    button:focus-visible, select:focus-visible, input:focus-visible, tr:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(36, 85, 138, .28);
+      outline-offset: 2px;
+    }
+    .header {
+      background: var(--navy);
       color: #fff;
-      padding: 12px 14px;
-      box-shadow: 0 4px 14px rgba(5, 37, 66, 0.28);
-      border-bottom: 3px solid #f59e0b;
-    }
-
-    .topbar-inner {
-      max-width: 1040px;
-      margin: 0 auto;
+      padding: 18px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 20px;
     }
-
-    .brand-title { font-size: 1rem; font-weight: 800; margin: 0; letter-spacing: 0.2px; }
-    .brand-sub { font-size: 0.76rem; opacity: 0.94; margin: 2px 0 0; }
-
-    .net-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 800;
-      border: 1.5px solid rgba(255, 255, 255, 0.4);
-    }
-    .net-online { background: #16a34a; color: #fff; }
-    .net-offline { background: #dc2626; color: #fff; }
-
-    .page-tabs {
+    .brand-lockup { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .brand-logo { width: 48px; height: 48px; object-fit: contain; flex: 0 0 auto; }
+    .brand-name { font-size: 23px; font-weight: 700; letter-spacing: .3px; }
+    .brand-subtitle { margin-top: 5px; font-size: 12px; letter-spacing: 1px; color: #d3e2f2; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .user-info { text-align: right; line-height: 1.65; font-size: 12px; }
+    .user-role { color: #c6d9ed; font-weight: 700; }
+    .btn-header { color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); }
+    .btn-header:hover { background: rgba(255,255,255,.2); }
+    .btn-header[hidden] { display: none !important; }
+    .container { max-width: 1800px; margin: auto; padding: 24px 28px 40px; }
+    .page-heading, .section-heading {
       display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .container {
-      max-width: 1040px;
-      margin: 14px auto 0;
-      padding: 0 12px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 14px;
-      margin-bottom: 14px;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
-    }
-
-    @media (min-width: 640px) {
-      .card { padding: 20px; }
-    }
-
-    .input-hero-card {
-      border-width: 2.5px;
-      border-color: #093b68;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      border-bottom: 2px solid #cbd5e1;
-      padding-bottom: 9px;
-      margin-bottom: 14px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: 1.04rem;
-      font-weight: 800;
-      color: var(--primary-dark);
-    }
-
-    .sub-group {
-      background: #f8fafc;
-      border: 2px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 13px;
-      margin-top: 12px;
-    }
-
-    .sub-group-title {
-      margin: 0 0 10px;
-      font-size: 0.94rem;
-      font-weight: 800;
-      color: #0f172a;
-    }
-
-    /* Warna Tema Berbeda per Kategori Pengukuran Megger */
-    .cat-theme-0 { background: #eff6ff; border: 2.5px solid #1d4ed8; }
-    .cat-theme-0 .cat-header { background: #1d4ed8; color: #ffffff; }
-    .cat-theme-0 .cat-badge { background: #dbeafe; color: #1e3a8a; border: 1.5px solid #93c5fd; }
-    .cat-theme-0 .btn-ukur-item { background: #1d4ed8; color: #ffffff; border: 2px solid #1e3a8a; }
-    .cat-theme-0 .btn-ukur-item:hover { background: #1e40af; }
-
-    .cat-theme-1 { background: #ecfdf5; border: 2.5px solid #047857; }
-    .cat-theme-1 .cat-header { background: #047857; color: #ffffff; }
-    .cat-theme-1 .cat-badge { background: #d1fae5; color: #064e3b; border: 1.5px solid #6ee7b7; }
-    .cat-theme-1 .btn-ukur-item { background: #047857; color: #ffffff; border: 2px solid #064e3b; }
-    .cat-theme-1 .btn-ukur-item:hover { background: #065f46; }
-
-    .cat-theme-2 { background: #fffbeb; border: 2.5px solid #b45309; }
-    .cat-theme-2 .cat-header { background: #b45309; color: #ffffff; }
-    .cat-theme-2 .cat-badge { background: #fef3c7; color: #78350f; border: 1.5px solid #fcd34d; }
-    .cat-theme-2 .btn-ukur-item { background: #b45309; color: #ffffff; border: 2px solid #78350f; }
-    .cat-theme-2 .btn-ukur-item:hover { background: #92400e; }
-
-    .cat-theme-3 { background: #f5f3ff; border: 2.5px solid #6d28d9; }
-    .cat-theme-3 .cat-header { background: #6d28d9; color: #ffffff; }
-    .cat-theme-3 .cat-badge { background: #ede9fe; color: #4c1d95; border: 1.5px solid #c4b5fd; }
-    .cat-theme-3 .btn-ukur-item { background: #6d28d9; color: #ffffff; border: 2px solid #4c1d95; }
-    .cat-theme-3 .btn-ukur-item:hover { background: #5b21b6; }
-
-    .cat-theme-4 { background: #fdf2f8; border: 2.5px solid #be185d; }
-    .cat-theme-4 .cat-header { background: #be185d; color: #ffffff; }
-    .cat-theme-4 .cat-badge { background: #fce7f3; color: #831843; border: 1.5px solid #f9a8d4; }
-    .cat-theme-4 .btn-ukur-item { background: #be185d; color: #ffffff; border: 2px solid #831843; }
-    .cat-theme-4 .btn-ukur-item:hover { background: #9d174d; }
-
-    .cat-theme-5 { background: #ecfeff; border: 2.5px solid #0e7490; }
-    .cat-theme-5 .cat-header { background: #0e7490; color: #ffffff; }
-    .cat-theme-5 .cat-badge { background: #cffafe; color: #164e63; border: 1.5px solid #67e8f9; }
-    .cat-theme-5 .btn-ukur-item { background: #0e7490; color: #ffffff; border: 2px solid #164e63; }
-    .cat-theme-5 .btn-ukur-item:hover { background: #155e75; }
-
-    .cat-box {
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 14px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
-    }
-
-    .cat-header {
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
       flex-wrap: wrap;
-      padding: 9px 12px;
-      border-radius: 9px;
-      margin-bottom: 11px;
-      font-weight: 800;
-      font-size: 0.95rem;
+      gap: 12px;
     }
+    .page-heading { margin-bottom: 20px; }
+    .page-title { font-size: 21px; font-weight: 700; }
+    .page-description { color: var(--muted); font-size: 12px; margin-top: 5px; }
+    .refresh-info { display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: 12px; }
+    .btn { border: 0; border-radius: 7px; padding: 10px 15px; cursor: pointer; font-weight: 600; transition: background .15s, opacity .15s; }
+    .btn-primary { color: #fff; background: var(--blue); }
+    .btn-primary:hover { background: #173e68; }
+    .btn-secondary { color: #334155; background: #edf2f7; border: 1px solid var(--border); }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
 
-    .cat-badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 800;
-    }
-
-    .grid-auto { display: grid; grid-template-columns: 1fr; gap: 12px; }
-    @media (min-width: 600px) {
-      .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-      .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    }
-
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    label { font-size: 0.85rem; font-weight: 700; color: #0f172a; }
-
-    input, select, textarea {
-      width: 100%;
-      min-height: var(--tap);
-      padding: 10px 12px;
-      border: 2px solid #94a3b8;
-      border-radius: 10px;
-      font-size: 0.96rem;
-      font-family: inherit;
+    .filter-panel, .table-panel, .detail-panel {
       background: #fff;
-      color: var(--text);
-    }
-
-    input[readonly] {
-      background: #e2e8f0;
-      color: #052542;
-      font-weight: 800;
-      border-color: #64748b;
-    }
-
-    textarea { min-height: 76px; resize: vertical; }
-    input:focus, select:focus, textarea:focus {
-      outline: 3px solid rgba(9, 59, 104, 0.25);
-      border-color: var(--primary);
-    }
-
-    button {
-      min-height: var(--tap);
-      border: none;
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
+      box-shadow: 0 2px 7px rgba(15, 40, 70, .035);
+    }
+    .filter-panel { padding: 18px 20px; margin-bottom: 22px; }
+    .filter-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; }
+    .filter-title { font-size: 15px; font-weight: 700; }
+    .filter-subtitle { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: minmax(190px, 1fr) minmax(230px, 1.2fr) minmax(190px, 1fr) auto;
+      align-items: end;
+      gap: 13px;
+    }
+    .filter-group label { display: block; font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 7px; }
+    .filter-group select, .filter-group input {
+      width: 100%; height: 42px; border: 1px solid #cbd5e1; border-radius: 7px;
+      background: #fff; padding: 0 12px; color: #26374b; outline: none;
+    }
+    .filter-group select:focus, .filter-group input:focus { border-color: #3975ae; box-shadow: 0 0 0 3px rgba(57,117,174,.12); }
+    .filter-actions { display: flex; gap: 8px; }
+
+    .section-heading { margin: 22px 0 13px; }
+    .table-section-heading {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 12px;
+    }
+    .selected-condition-label {
+      justify-self: center;
+      color: var(--navy);
+      font-size: 13px;
       font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: 0.15s ease;
-    }
-
-    .btn-primary { background: var(--primary); color: #fff; border: 2px solid var(--primary-dark); }
-    .btn-primary:hover { background: var(--primary-dark); }
-    .btn-accent { background: var(--accent); color: #fff; border: 2px solid var(--accent-dark); }
-    .btn-accent:hover { background: var(--accent-dark); }
-    .btn-offline { background: var(--offline-btn); color: #fff; border: 2px solid var(--offline-btn-dark); }
-    .btn-offline:hover { background: var(--offline-btn-dark); }
-    .btn-light {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border: 1.5px solid rgba(255, 255, 255, 0.45);
-    }
-    .btn-light.active-tab {
-      background: #f59e0b;
-      color: #052542;
-      border-color: #fef3c7;
-      font-weight: 800;
-    }
-    .btn-outline { background: #fff; color: var(--text); border: 2px solid #64748b; }
-    .btn-outline:hover { background: #f1f5f9; }
-    .btn-danger-soft { background: var(--danger-bg); color: var(--danger); border: 2px solid #ef4444; }
-    .btn-sm { min-height: 38px; padding: 6px 11px; font-size: 0.82rem; }
-
-    /* Tombol Kamera Besar untuk Tiap Nilai Ukur Megger */
-    .btn-ukur-item {
-      min-height: 54px;
-      padding: 12px 18px;
-      font-size: 1rem;
-      font-weight: 800;
-      border-radius: 12px;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
-      width: 100%;
-    }
-    @media (min-width: 540px) {
-      .btn-ukur-item { width: auto; min-width: 215px; }
-    }
-
-    .megger-item-card {
-      background: #ffffff;
-      border: 2px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 13px;
-      margin-bottom: 11px;
-    }
-    .megger-item-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-    .megger-item-title { font-weight: 800; font-size: 1rem; color: #0f172a; }
-    .megger-item-meta { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
-    .megger-item-controls { display: grid; grid-template-columns: 1fr; gap: 8px; }
-
-    .alert-box {
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 0.89rem;
-      margin-top: 10px;
-      border: 2px solid transparent;
-    }
-    .alert-danger { background: var(--danger-bg); border-color: #dc2626; color: #7f1d1d; }
-    .alert-warn { background: var(--warn-bg); border-color: #d97706; color: #78350f; }
-    .alert-ok { background: var(--ok-bg); border-color: #16a34a; color: #14532d; }
-    .alert-info { background: var(--info-bg); border-color: #2563eb; color: #1e3a8a; }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 800;
-    }
-    .badge-kontak { background: var(--danger-bg); color: var(--danger); border: 1.5px solid #dc2626; }
-    .badge-aman { background: var(--ok-bg); color: var(--ok); border: 1.5px solid #16a34a; }
-    .badge-tindak { background: var(--info-bg); color: var(--info); border: 1.5px solid #2563eb; }
-    .badge-overload { background: var(--danger-bg); color: var(--danger); border: 1.5px solid #dc2626; }
-    .badge-normal { background: var(--ok-bg); color: var(--ok); border: 1.5px solid #16a34a; }
-    .badge-underload { background: var(--warn-bg); color: var(--warn); border: 1.5px solid #d97706; }
-
-    .chrono-item {
-      border: 2px solid #94a3b8;
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 10px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-    @media (min-width: 640px) {
-      .chrono-item { grid-template-columns: 140px 1fr auto; align-items: end; }
-    }
-
-    .queue-item {
-      border: 2px solid #d97706;
-      background: #fffbeb;
-      border-radius: 10px;
-      padding: 11px 12px;
-      margin-bottom: 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .photo-card {
-      position: relative;
-      border: 2px solid #94a3b8;
-      border-radius: 9px;
-      overflow: hidden;
-      background: #fff;
-    }
-    .photo-card img { width: 100%; height: 84px; object-fit: cover; display: block; }
-    .photo-caption {
-      font-size: 0.7rem;
-      padding: 3px 5px;
-      color: #0f172a;
-      font-weight: 600;
+      text-align: center;
+      padding: 6px 13px;
+      border: 1px solid #d7e3ef;
+      border-radius: 20px;
+      background: #edf4fa;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      background: #f1f5f9;
     }
-    .photo-rm {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      min-height: 26px;
-      padding: 1px 7px;
-      font-size: 0.74rem;
-      border-radius: 6px;
-      background: rgba(15, 23, 42, 0.88);
-      color: #fff;
+    .section-title { font-size: 17px; font-weight: 700; }
+    .kpi-heading { font-size: 16px; font-weight: 700; }
+    .table-summary { color: var(--muted); font-size: 12px; }
+    .table-heading-tools { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .sort-header {
+      display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+      padding: 0; border: 0; background: transparent; color: inherit;
+      font: inherit; font-weight: 600; text-align: left; cursor: pointer;
     }
+    .sort-header:hover { color: #dbeafe; }
+    .sort-header:focus-visible { outline: 2px solid #bfdbfe; outline-offset: 3px; border-radius: 3px; }
+    .sort-indicator { display: inline-block; min-width: 11px; color: #c5d6e8; font-size: 11px; }
+    .sort-header.is-active .sort-indicator { color: #fff; font-weight: 700; }
+    .mobile-sort-controls { display: none; align-items: center; gap: 6px; }
+    .mobile-sort-controls label { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .mobile-sort-select { max-width: 160px; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--text); font-size: 11px; }
+    .sort-direction-btn { height: 32px; min-width: 38px; padding: 0 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: #334155; cursor: pointer; }
+    .sort-direction-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 13px; margin-bottom: 23px; }
+    .kpi {
+      background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--kpi-color, #64748b);
+      border-radius: 9px; padding: 15px 18px; min-height: 106px; box-shadow: 0 2px 6px rgba(15,40,70,.025);
+    }
+    .kpi-button {
+      display: block; width: 100%; color: inherit; font: inherit; text-align: left;
+      cursor: pointer; appearance: none; transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    .kpi-button:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(15,40,70,.10); }
+    .kpi-button:focus-visible { outline: 3px solid rgba(57,117,174,.35); outline-offset: 2px; }
+    .kpi-button.is-active { box-shadow: 0 0 0 2px var(--kpi-color, #3975ae), 0 4px 12px rgba(15,40,70,.08); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-label { color: #526176; font-size: 12px; font-weight: 700; line-height: 1.4; }
+    .kpi-icon { font-size: 18px; }
+    .kpi-value { font-size: 28px; font-weight: 700; margin-top: 8px; color: var(--kpi-color, var(--navy)); }
+    .kpi-foot { font-size: 10px; margin-top: 2px; color: var(--muted); }
 
-    .sticky-footer {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(6px);
-      border-top: 2.5px solid #093b68;
-      padding: 10px 12px;
-      z-index: 35;
-      box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.12);
-    }
-    .sticky-footer-inner {
-      max-width: 1040px;
-      margin: 0 auto;
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .sticky-footer-inner > button { flex: 1; min-width: 150px; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; gap: 16px; }
+    .table-panel, .detail-panel { min-width: 0; overflow: hidden; }
+    .table-scroll { width: 100%; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+    thead { background: var(--navy); color: #fff; }
+    th { text-align: left; padding: 12px 9px; font-weight: 600; white-space: normal; line-height: 1.35; }
+    td { padding: 11px 9px; border-bottom: 1px solid #edf0f4; color: #334155; overflow-wrap: anywhere; line-height: 1.4; }
+    tbody tr { cursor: pointer; transition: background .12s; }
+    tbody tr:hover { background: #f2f7fc; }
+    tbody tr.selected { background: #e7f0fa; box-shadow: inset 3px 0 0 var(--blue); }
+    tbody tr:last-child td { border-bottom: 0; }
+    th:nth-child(1), td:nth-child(1) { width: 42px; text-align: center; }
+    th:nth-child(2), td:nth-child(2) { width: 88px; }
+    th:nth-child(3), td:nth-child(3) { width: 76px; }
+    th:nth-child(4), td:nth-child(4) { width: 156px; }
+    th:nth-child(5), td:nth-child(5) { width: 76px; }
+    th:nth-child(6), td:nth-child(6) { width: 72px; }
+    th:nth-child(7), td:nth-child(7) { width: 82px; }
+    th:nth-child(8), td:nth-child(8) { width: 170px; }
+    td:nth-child(2) { font-weight: 700; color: #1c5b94; }
+    .condition-text { color: #334155; }
+    .priority { display: inline-block; border-radius: 5px; padding: 5px 7px; font-size: 10px; font-weight: 700; line-height: 1.35; }
+    .p0, .p1 { background: #fee2e2; color: #b91c1c; }
+    .p2 { background: #ffedd5; color: #c2410c; }
+    .p3 { background: #dbeafe; color: #1d4ed8; }
+    .p4, .p-other { background: #e2e8f0; color: #475569; }
+    .table-footer { padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; }
+    .pagination { display: flex; align-items: center; gap: 7px; }
+    .page-btn { min-width: 30px; height: 28px; padding: 0 8px; border: 1px solid var(--border); background: #fff; color: #334155; border-radius: 5px; cursor: pointer; }
+    .page-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .page-number { min-width: 76px; text-align: center; }
+    .empty-state { text-align: center; padding: 36px 15px; color: var(--muted); }
 
-    .status-banner {
-      margin-top: 10px;
-      padding: 11px 13px;
-      border-radius: 10px;
-      font-size: 0.89rem;
-      font-weight: 600;
-      display: none;
+    .detail-panel { position: sticky; top: 14px; }
+    .detail-header { padding: 15px 17px; color: #fff; background: var(--navy); display: flex; justify-content: space-between; align-items: center; }
+    .detail-header-title { font-size: 14px; font-weight: 700; }
+    .detail-body { padding: 17px; }
+    .detail-empty { text-align: center; color: var(--muted); padding: 31px 9px; line-height: 1.65; font-size: 12px; }
+    .detail-empty-icon { font-size: 28px; margin-bottom: 8px; }
+    .detail-code { font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .detail-feeder { color: var(--muted); font-size: 12px; margin-bottom: 13px; }
+    .detail-section { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
+    .detail-section-title { font-size: 10px; font-weight: 700; letter-spacing: .4px; color: var(--muted); margin-bottom: 9px; }
+    .detail-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin: 9px 0; font-size: 12px; }
+    .detail-row span:first-child { color: var(--muted); }
+    .detail-row strong { text-align: right; }
+    .detail-condition { background: #eff5fb; padding: 10px; border-radius: 6px; line-height: 1.5; font-size: 12px; }
+    .map-link {
+      display: flex; align-items: center; gap: 8px; width: 100%; padding: 11px 12px;
+      border: 1px solid #cbdceb; border-radius: 7px; background: #f2f7fc; color: #1d5d91;
+      text-decoration: none; font-size: 12px; font-weight: 700;
     }
-    .status-banner.show { display: block; }
+    .map-link:hover { background: #e5f0fa; text-decoration: underline; }
+    .map-unavailable { color: var(--muted); font-size: 12px; }
 
-    /* Notifikasi Toast Mengambang */
-    .toast-container {
-      position: fixed;
-      top: 74px;
-      right: 14px;
-      left: 14px;
-      max-width: 440px;
-      margin-left: auto;
-      z-index: 90;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-    }
-    .toast {
-      pointer-events: auto;
-      padding: 13px 15px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
-      border: 2px solid transparent;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      animation: toastSlideIn 0.22s ease-out;
-    }
-    .toast-danger { background: #fef2f2; border-color: #dc2626; color: #7f1d1d; }
-    .toast-warn { background: #fffbeb; border-color: #d97706; color: #78350f; }
-    .toast-ok { background: #f0fdf4; border-color: #16a34a; color: #14532d; }
-    .toast-info { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; }
-    .toast-close {
-      min-height: 24px;
-      padding: 0 6px;
-      font-size: 0.85rem;
-      background: transparent;
-      color: inherit;
-      border: none;
-    }
-    @keyframes toastSlideIn {
-      from { opacity: 0; transform: translateY(-10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .app-message { display: none; padding: 11px 14px; border-radius: 7px; margin-bottom: 14px; font-size: 12px; }
+    .app-message.error { display: block; background: #fff0f0; color: #b42318; border: 1px solid #f4cccc; }
+    .app-message.info { display: block; background: #eaf2fa; color: #315778; }
+    .loading { color: var(--muted); padding: 24px; text-align: center; }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+    .startup-gate {
+      position: fixed; inset: 0; z-index: 11000; display: flex;
+      align-items: center; justify-content: center; padding: 20px;
+      background: #f3f6fa;
     }
-    @media (min-width: 720px) {
-      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    .startup-gate[hidden] { display: none !important; }
+    .startup-card {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      color: #526176; font-size: 13px; text-align: center;
     }
-    .kpi-card {
-      background: var(--card);
-      border: 2px solid #94a3b8;
-      border-radius: 10px;
-      padding: 12px;
+    .startup-spinner {
+      width: 32px; height: 32px; border: 3px solid #dbe5ef;
+      border-top-color: #24558a; border-radius: 50%;
+      animation: startup-spin .8s linear infinite;
     }
-    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
-    .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 2px; }
+    @keyframes startup-spin { to { transform: rotate(360deg); } }
 
-    .record-card {
-      border: 2px solid #94a3b8;
-      border-radius: 10px;
-      padding: 13px;
-      background: #fff;
-      margin-bottom: 10px;
+    .toast-message {
+      position: fixed; z-index: 12000; top: 18px; right: 18px;
+      display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100vw - 36px));
+      padding: 13px 17px; border: 1px solid #b7e4c7; border-radius: 9px;
+      background: #effaf2; color: #17643a; box-shadow: 0 8px 28px rgba(15,40,70,.16);
+      font-size: 13px; font-weight: 600; opacity: 0; transform: translateY(-8px);
+      pointer-events: none; transition: opacity .2s ease, transform .2s ease;
     }
-    .record-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .toast-message.show { opacity: 1; transform: translateY(0); }
+    .toast-message[hidden] { display: none !important; }
+    .toast-icon { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px;
+      border-radius: 50%; background: #d5f3df; font-size: 14px; }
 
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 60;
+    .logout-confirm {
+      position: fixed; inset: 0; z-index: 10500; display: flex;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(10, 29, 52, .58); backdrop-filter: blur(3px);
     }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      width: 100%;
-      max-width: 780px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #fff;
-      border-radius: 14px;
-      padding: 18px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    .logout-confirm[hidden] { display: none !important; }
+    .logout-confirm-card {
+      width: min(100%, 360px); padding: 24px; border-radius: 12px;
+      background: #fff; box-shadow: 0 18px 55px rgba(0,0,0,.24); text-align: center;
     }
+    .logout-confirm-icon {
+      display: grid; place-items: center; width: 46px; height: 46px;
+      margin: 0 auto 13px; border-radius: 50%; background: #edf3f9;
+      color: var(--navy); font-size: 21px; font-weight: 700;
+    }
+    .logout-confirm-title { margin: 0 0 7px; color: var(--navy); font-size: 17px; }
+    .logout-confirm-question { margin: 0; color: #526176; font-size: 13px; line-height: 1.55; }
+    .logout-confirm-actions { display: flex; justify-content: center; gap: 10px; margin-top: 21px; }
+    .logout-confirm-actions .btn { min-width: 88px; }
+    .btn-danger { color: #fff; background: #c62828; }
+    .btn-danger:hover { background: #a91f1f; }
 
-    .surat-sheet {
-      border: 1px solid #94a3b8;
-      border-radius: 8px;
-      padding: 20px;
-      background: #fff;
-      font-size: 0.88rem;
+    .login-gate {
+      position: fixed; inset: 0; z-index: 10000; display: flex;
+      align-items: center; justify-content: center; padding: 20px;
+      background: rgba(10, 29, 52, .78); backdrop-filter: blur(5px);
     }
-    .surat-kop {
-      text-align: center;
-      border-bottom: 2px solid #0f172a;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
+    .login-gate[hidden] { display: none !important; }
+    .login-card {
+      width: min(100%, 390px); background: #fff; border-radius: 13px;
+      padding: 30px; box-shadow: 0 18px 60px rgba(0,0,0,.24);
     }
-    .surat-kop h3 { margin: 0; font-size: 1.05rem; text-transform: uppercase; }
-    .surat-kop p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+    .login-mark { display: flex; justify-content: center; margin-bottom: 12px; }
+    .login-logo { display: block; width: 88px; height: 88px; object-fit: contain; }
+    .login-card h1 { color: var(--navy); font-size: 22px; margin: 10px 0 7px; }
+    .login-description { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0 0 22px; }
+    .login-label { display: block; color: #475569; font-size: 11px; font-weight: 700; margin-bottom: 7px; }
+    .pin-input {
+      width: 100%; height: 46px; border: 1px solid #cbd5e1; border-radius: 7px;
+      padding: 0 13px; font-size: 18px; letter-spacing: 4px; outline: none;
+    }
+    .pin-input:focus { border-color: #3975ae; box-shadow: 0 0 0 3px rgba(57,117,174,.12); }
+    .login-submit { width: 100%; margin-top: 14px; height: 43px; }
+    .login-message { min-height: 20px; margin-top: 12px; font-size: 11px; line-height: 1.5; color: var(--muted); }
+    .login-message.error { color: #b42318; }
+    .login-message.success { color: #16834a; }
 
-    table.ukur-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 8px 0 14px;
-      font-size: 0.82rem;
+    @media (max-width: 1120px) {
+      .content-grid { grid-template-columns: minmax(0, 1fr) 300px; }
+      .filter-grid { grid-template-columns: 1fr 1fr; }
     }
-    table.ukur-table th, table.ukur-table td {
-      border: 1px solid #cbd5e1;
-      padding: 5px 8px;
-      text-align: left;
-      vertical-align: top;
+    @media (max-width: 900px) {
+      .content-grid { grid-template-columns: 1fr; }
+      .detail-panel { position: static; }
     }
-    table.ukur-table th { background: #f1f5f9; }
-
-    .lampiran-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      gap: 10px;
-      margin: 8px 0 14px;
-    }
-    .lampiran-card {
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 6px;
-      background: #fafafa;
-      font-size: 0.75rem;
-    }
-    .lampiran-card img {
-      width: 100%;
-      height: 115px;
-      object-fit: cover;
-      border-radius: 4px;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .ttd-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 16px;
-      margin-top: 22px;
-      text-align: center;
-      font-size: 0.82rem;
-    }
-
-    .hidden { display: none !important; }
-
-    @media print {
-      body { background: #fff; padding: 0; }
-      .no-print { display: none !important; }
-      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
-      .surat-sheet { border: none; padding: 0; }
+    @media (max-width: 680px) {
+      .header { padding: 15px 16px; gap: 10px; }
+      .brand-name { font-size: 19px; }
+      .brand-subtitle { font-size: 10px; }
+      .header-actions { gap: 7px; }
+      .user-info { font-size: 10px; max-width: 48%; overflow-wrap: anywhere; }
+      .btn-header { padding: 8px 10px; font-size: 10px; }
+      .login-card { padding: 24px 21px; }
+      .container { padding: 17px 12px 28px; }
+      .page-title { font-size: 19px; }
+      .page-heading { align-items: flex-start; }
+      .refresh-info { width: 100%; justify-content: space-between; }
+      .filter-panel { padding: 15px 13px; }
+      .filter-grid { grid-template-columns: 1fr; gap: 11px; }
+      .filter-actions .btn { width: 100%; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .kpi { padding: 12px; min-height: 94px; }
+      .kpi-label { font-size: 10px; }
+      .kpi-value { font-size: 24px; }
+      .kpi-icon { font-size: 16px; }
+      .table-section-heading { grid-template-columns: 1fr auto; row-gap: 9px; }
+      .table-section-heading .section-title { grid-column: 1 / -1; }
+      .selected-condition-label { grid-column: 1; grid-row: 2; justify-self: start; font-size: 11px; }
+      .table-heading-tools { grid-column: 2; grid-row: 2; width: auto; justify-content: flex-end; }
+      .table-summary { display: none; }
+      .mobile-sort-controls { display: flex; }
+      .table-scroll { overflow: visible; }
+      table { display: block; width: 100%; min-width: 0; table-layout: auto; }
+      thead { display: none; }
+      tbody { display: grid; gap: 9px; padding: 9px; background: #f7f9fc; }
+      tbody tr { display: block; background: #fff; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; padding: 5px 11px; }
+      tbody tr.selected { border-color: #7da7cf; box-shadow: inset 3px 0 0 var(--blue); }
+      tbody td { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; width: 100% !important; padding: 7px 2px; border-bottom: 1px solid #eef1f5; text-align: right !important; font-size: 11px; }
+      tbody td:last-child { border-bottom: 0; }
+      tbody td::before { content: attr(data-label); color: var(--muted); font-weight: 600; text-align: left; flex: 0 0 40%; }
+      tbody td:nth-child(1) { display: none; }
+      tbody td:nth-child(2) { font-size: 13px; }
+      tbody td:nth-child(2)::before { content: 'KODE GARDU'; }
+      tbody td:nth-child(4) { text-align: right !important; }
+      tbody td:nth-child(8) { justify-content: space-between; }
+      .priority { white-space: normal; text-align: right; }
+      .table-footer { flex-wrap: wrap; }
+      .section-title { font-size: 16px; }
+      .detail-body { padding: 15px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Container Notifikasi Toast -->
-  <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
+<header class="header">
+  <div class="brand-lockup">
+    <img class="brand-logo" src="logo.png" alt="Logo Kondisi Gardu">
+    <div>
+      <div class="brand-name">KONDISI GARDU</div>
+      <div class="brand-subtitle">PLN ULP GUNUNGSITOLI</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <div class="user-info" id="userInfo">Belum login</div>
+    <button class="btn btn-header" id="logoutBtn" type="button" onclick="openLogoutConfirmation()" hidden>Keluar</button>
+  </div>
+</header>
 
-  <!-- Navigasi Utama 3 Halaman -->
-  <header class="topbar no-print">
-    <div class="topbar-inner">
+<section class="startup-gate" id="startupGate" aria-live="polite">
+  <div class="startup-card">
+    <div class="startup-spinner" aria-hidden="true"></div>
+    <div>Selamat datang. Mempersiapkan data untuk Anda.</div>
+  </div>
+</section>
+
+<div class="toast-message" id="toastMessage" role="status" aria-live="polite" hidden>
+  <span class="toast-icon" aria-hidden="true">✓</span>
+  <span id="toastText">Login berhasil.</span>
+</div>
+
+<section class="logout-confirm" id="logoutConfirm" role="alertdialog" aria-modal="true" aria-labelledby="logoutConfirmTitle" aria-describedby="logoutConfirmQuestion" hidden>
+  <div class="logout-confirm-card">
+    <div class="logout-confirm-icon" aria-hidden="true">?</div>
+    <h2 class="logout-confirm-title" id="logoutConfirmTitle">Konfirmasi Keluar</h2>
+    <p class="logout-confirm-question" id="logoutConfirmQuestion">Apakah kamu sudah mau keluar?</p>
+    <div class="logout-confirm-actions">
+      <button class="btn btn-secondary" id="logoutCancelBtn" type="button" onclick="cancelLogout()">Tidak</button>
+      <button class="btn btn-danger" id="logoutConfirmBtn" type="button" onclick="confirmLogout()">Ya</button>
+    </div>
+  </div>
+</section>
+
+<section class="login-gate" id="loginGate" hidden aria-modal="true" role="dialog" aria-labelledby="loginTitle">
+  <form class="login-card" id="pinForm">
+    <div class="login-mark"><img class="login-logo" src="logo.png" alt="Logo Kondisi Gardu"></div>
+    <h1 id="loginTitle">KONDISI GARDU</h1>
+    <p class="login-description">Masukkan PIN akses untuk membuka dashboard monitoring.</p>
+    <label class="login-label" for="pinInput">PIN AKSES</label>
+    <input
+      id="pinInput"
+      class="pin-input"
+      type="password"
+      inputmode="numeric"
+      autocomplete="current-password"
+      placeholder="Masukkan PIN"
+    >
+    <button class="btn btn-primary login-submit" id="loginBtn" type="submit">Masuk</button>
+    <div class="login-message" id="loginMessage" role="status" aria-live="polite"></div>
+  </form>
+</section>
+
+<main class="container" id="mainContainer" hidden>
+  <div class="page-heading">
+    <div>
+      <div class="page-title">Dashboard Operasional</div>
+      <div class="page-description">Pemantauan kondisi gardu distribusi ULP Gunungsitoli</div>
+    </div>
+    <div class="refresh-info">
+      <span id="lastRefresh">Belum diperbarui</span>
+      <button class="btn btn-primary" id="refreshBtn" onclick="refreshData()">↻ Refresh Data</button>
+    </div>
+  </div>
+
+  <div id="appMessage" class="app-message"></div>
+
+  <section class="filter-panel">
+    <div class="filter-heading">
       <div>
-        <h1 class="brand-title">ULP GUNUNGSITOLI — TRAFO DISTRIBUSI</h1>
-        <p class="brand-sub">1. Input Ukur (Petugas) • 2. Tindak Lanjut (Team Leader) • 3. Dashboard PIN</p>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span id="netStatusBadge" class="net-pill net-online">● ONLINE</span>
-        <nav class="page-tabs" aria-label="Navigasi Halaman">
-          <button type="button" id="tabInputBtn" class="btn-light btn-sm active-tab">1. Input Ukur</button>
-          <button type="button" id="tabTindakBtn" class="btn-light btn-sm">2. Tindak Lanjut</button>
-          <button type="button" id="tabDashBtn" class="btn-light btn-sm">3. Dashboard 🔒</button>
-        </nav>
+        <div class="filter-title">Filter Monitoring</div>
+        <div class="filter-subtitle">Pilih penyulang, kondisi, atau cari kode gardu</div>
       </div>
     </div>
-  </header>
-
-  <!-- ==================== HALAMAN 1: INPUT UKUR (PETUGAS) ==================== -->
-  <main id="pageInput" class="container">
-    <form id="inputForm" novalidate>
-
-      <!-- Panel Antrean Simpan Offline & Kirim Saat Ada Jaringan -->
-      <div id="offlineQueueCard" class="card alert-warn">
-        <div class="section-head" style="border-bottom-color: #d97706; margin-bottom: 10px;">
-          <h2 class="section-title" style="color: #78350f;">Mode Offline &amp; Antrean Kirim (<span id="queueCountLabel">0</span> Tersimpan)</h2>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" id="btnSaveOfflineProgress" class="btn-offline btn-sm">💾 Simpan Progres Offline</button>
-            <button type="button" id="btnSyncOfflineQueue" class="btn-accent btn-sm">📡 Kirim Semua Antrean</button>
-          </div>
-        </div>
-        <p style="font-size: 0.83rem; margin: 0 0 8px; color: #78350f; font-weight: 600;">
-          Progres draft tersimpan otomatis di perangkat ini. Anda juga bisa menyimpan progres ke <strong>Antrean Offline</strong> saat tidak ada sinyal, lalu mengirimnya ke Spreadsheet saat jaringan kembali tersedia.
-        </p>
-        <div id="offlineQueueList"></div>
+    <div class="filter-grid">
+      <div class="filter-group">
+        <label for="feederFilter">PENYULANG</label>
+        <select id="feederFilter" disabled><option value="">Memuat penyulang...</option></select>
       </div>
-
-      <div class="card input-hero-card">
-        <div class="section-head">
-          <h2 class="section-title">1. Identitas Pengukuran &amp; ID Laporan Otomatis</h2>
-          <button type="button" id="btnReloadMasterData" class="btn-outline btn-sm">Muat Ulang Master Sheet</button>
-        </div>
-
-        <div class="field" style="margin-bottom: 12px;">
-          <label for="idLaporanPreview">ID Laporan Otomatis (MEG-{KODEGARDU}-{KAPASITAS}{DDMMYYYY})</label>
-          <input id="idLaporanPreview" type="text" readonly />
-        </div>
-
-        <div class="grid-3 grid-auto">
-          <div class="field">
-            <label for="kodeGardu">Kode Gardu *</label>
-            <input id="kodeGardu" type="text" class="id-trigger" placeholder="Contoh: GS 012" required />
-          </div>
-          <div class="field">
-            <label for="tanggal">Tanggal *</label>
-            <input id="tanggal" type="date" class="id-trigger" required />
-          </div>
-          <div class="field">
-            <label for="jamPengukuran">Jam Pengukuran *</label>
-            <input id="jamPengukuran" type="time" required />
-          </div>
-          <div class="field">
-            <label for="lokasiDesa">Lokasi Trafo (Desa) *</label>
-            <input id="lokasiDesa" type="text" placeholder="Contoh: Desa Hilina'a" required />
-          </div>
-          <div class="field">
-            <label for="penyulang">Penyulang *</label>
-            <select id="penyulang" required>
-              <option value="">-- Pilih Penyulang --</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="petugas">Petugas *</label>
-            <input id="petugas" type="text" placeholder="Nama petugas / regu" required />
-          </div>
-        </div>
+      <div class="filter-group">
+        <label for="conditionFilter">JENIS KONDISI</label>
+        <select id="conditionFilter" disabled><option value="">Memuat kondisi...</option></select>
       </div>
-
-      <div class="card input-hero-card">
-        <div class="section-head">
-          <h2 class="section-title">2. Data Trafo &amp; Foto Nameplate</h2>
-        </div>
-        <div class="grid-4 grid-auto">
-          <div class="field">
-            <label for="kapasitasKva">Kapasitas (kVA) *</label>
-            <input id="kapasitasKva" type="number" step="any" min="0" class="id-trigger" placeholder="Contoh: 160" />
-          </div>
-          <div class="field">
-            <label for="merk">Merk</label>
-            <input id="merk" type="text" placeholder="Contoh: Schneider / Trafindo" />
-          </div>
-          <div class="field">
-            <label for="nomorSerial">Nomor Serial Trafo</label>
-            <input id="nomorSerial" type="text" placeholder="No. seri unit" />
-          </div>
-          <div class="field">
-            <label for="tahunPembuatan">Tahun Pembuatan</label>
-            <input id="tahunPembuatan" type="number" min="1970" max="2099" placeholder="Contoh: 2018" />
-          </div>
-        </div>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">Foto Nameplate Trafo</h3>
-          <input id="nameplateCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
-          <input id="nameplateGalleryInput" type="file" accept="image/*" multiple class="hidden" />
-          <div class="grid-2 grid-auto">
-            <button type="button" id="btnNameplateCamera" class="btn-primary">📷 Ambil Foto Nameplate</button>
-            <button type="button" id="btnNameplateGallery" class="btn-outline">🖼️ Pilih dari Galeri</button>
-          </div>
-          <div id="nameplatePreviewGrid" class="photo-grid"></div>
-        </div>
+      <div class="filter-group">
+        <label for="searchInput">PENCARIAN GARDU</label>
+        <input id="searchInput" type="search" placeholder="Cari kode gardu..." autocomplete="off" disabled>
       </div>
-
-      <div class="card input-hero-card">
-        <div class="section-head">
-          <h2 class="section-title">3. Hasil Pengukuran Megger (Warna Tema per Kategori)</h2>
-        </div>
-        <div class="grid-2 grid-auto" style="margin-bottom: 10px;">
-          <div class="field">
-            <label for="teganganUjiVolt">Tegangan Uji (Volt) *</label>
-            <select id="teganganUjiVolt">
-              <option value="2500">2500 V</option>
-              <option value="5000" selected>5000 V</option>
-              <option value="10000">10000 V</option>
-            </select>
-          </div>
-        </div>
-        <div id="dynamicMeggerContainer">
-          <div class="alert-box alert-info">Memuat daftar pertanyaan pengukuran megger...</div>
-        </div>
+      <div class="filter-actions">
+        <button class="btn btn-secondary" id="resetBtn" onclick="resetFilters()" disabled>Reset</button>
       </div>
-
-      <div class="card input-hero-card">
-        <div class="section-head">
-          <h2 class="section-title">4. Kesimpulan &amp; Catatan Pengukuran Megger</h2>
-        </div>
-        <div id="meggerAssistBox" class="alert-box alert-ok">
-          <strong>Evaluasi Awal Megger:</strong> Belum ada nilai megger di bawah 1 GΩ pada input saat ini.
-        </div>
-        <div class="grid-2 grid-auto" style="margin-top: 12px;">
-          <div class="field">
-            <label for="hasilDeteksi">Hasil deteksi *</label>
-            <select id="hasilDeteksi" required>
-              <option value="Tidak kontak">Tidak kontak</option>
-              <option value="Trafo kontak">Trafo kontak</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="catatan">Catatan Pengukuran Megger</label>
-            <input id="catatan" type="text" placeholder="Catatan hasil ukur isolasi / kondisi fisik" />
-          </div>
-        </div>
-      </div>
-
-      <div class="card input-hero-card">
-        <div class="section-head">
-          <h2 class="section-title">5. Kronologis Berdasarkan Jam</h2>
-        </div>
-        <div id="chronoContainer"></div>
-        <button type="button" id="addChronoBtn" class="btn-outline btn-sm">+ Tambah Baris Kronologis</button>
-      </div>
-
-      <div id="inputStatus" class="status-banner alert-ok"></div>
-
-      <!-- Kartu Ringkasan Setelah Simpan & Bagikan -->
-      <div id="shareSummaryCard" class="card alert-info hidden">
-        <h3 class="sub-group-title" style="margin-bottom: 6px;">Laporan Tersimpan &amp; Siap Dibagikan</h3>
-        <pre id="shareSummaryText" style="white-space: pre-wrap; font-family: inherit; font-size: 0.85rem; margin: 0 0 10px;"></pre>
-        <div class="grid-2 grid-auto">
-          <button type="button" id="btnCopyShare" class="btn-primary btn-sm">Salin Ringkasan untuk Dibagikan</button>
-          <button type="button" id="btnGoToTindakFromShare" class="btn-accent btn-sm">Lanjut ke Tindak Lanjut (Team Leader)</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <button type="button" id="btnResetInputForm" class="btn-danger-soft" style="width: 100%;">Reset Form / Buat Laporan Baru</button>
-      </div>
-    </form>
-  </main>
-
-  <div id="inputStickyBar" class="sticky-footer no-print">
-    <div class="sticky-footer-inner">
-      <button type="button" id="btnSaveOfflineSticky" class="btn-offline">💾 Simpan Offline</button>
-      <button type="button" id="btnSaveAndShare" class="btn-primary">Simpan &amp; Bagikan Hasil Ukur</button>
     </div>
+  </section>
+
+  <div class="section-heading">
+    <div class="kpi-heading">Ringkasan Kondisi Gardu</div>
+    <div class="table-summary" id="kpiScope">Semua penyulang</div>
   </div>
+  <section class="kpi-grid" id="kpiGrid">
+    <div class="loading">Memuat ringkasan kondisi...</div>
+  </section>
 
-  <!-- ==================== HALAMAN 2: TINDAK LANJUT (TEAM LEADER) ==================== -->
-  <section id="pageTindak" class="container hidden">
-    <div class="card">
-      <div class="section-head">
-        <h2 class="section-title">Tahap Tindak Lanjut (Team Leader)</h2>
-        <button type="button" id="btnRefreshIdList" class="btn-outline btn-sm">Muat Daftar ID Laporan</button>
-      </div>
-
-      <div class="field">
-        <label for="selectReportId">Pilih ID Laporan (Ditarik dari Laporan Petugas Lapangan)</label>
-        <select id="selectReportId">
-          <option value="">-- Klik "Muat Daftar ID Laporan" atau buka halaman ini --</option>
+  <div class="section-heading table-section-heading">
+    <div class="section-title">Daftar Monitoring Gardu</div>
+    <div class="selected-condition-label" id="selectedConditionLabel">Kondisi: SEMUA KONDISI</div>
+    <div class="table-heading-tools">
+      <div class="mobile-sort-controls">
+        <label for="mobileSortSelect">Urutkan</label>
+        <select class="mobile-sort-select" id="mobileSortSelect" aria-label="Urutkan daftar gardu">
+          <option value="">Urutan Default</option>
+          <option value="code">Kode Gardu</option>
+          <option value="feeder">Penyulang</option>
+          <option value="condition">Jenis Kondisi</option>
+          <option value="capacity">Kapasitas</option>
+          <option value="load">Beban</option>
+          <option value="unbalance">Unbalance</option>
+          <option value="status">Status / Prioritas HAR</option>
         </select>
+        <button class="sort-direction-btn" id="mobileSortDirection" type="button" aria-label="Ubah arah pengurutan" title="Ubah arah pengurutan" disabled>↑</button>
       </div>
-
-      <div id="tlLoadBanner" class="status-banner alert-info"></div>
-
-      <div id="selectedReportInfo" class="alert-box alert-info hidden"></div>
-    </div>
-
-    <form id="tindakForm" class="card hidden" novalidate>
-      <div class="section-head">
-        <h2 class="section-title">1. Pengukuran Beban Sebelumnya &amp; Status Pembebanan</h2>
-      </div>
-
-      <div class="grid-3 grid-auto">
-        <div class="field">
-          <label for="tlCapRef">Kapasitas Trafo Acuan (kVA)</label>
-          <input id="tlCapRef" type="number" step="any" min="0" class="tl-load-calc" />
-        </div>
-        <div class="field">
-          <label for="tlVoltRef">Tegangan Acuan (V)</label>
-          <input id="tlVoltRef" type="number" step="any" value="400" class="tl-load-calc" />
-        </div>
-        <div class="field">
-          <label for="tlLoadKet">Keterangan / Waktu Beban Sebelumnya</label>
-          <input id="tlLoadKet" type="text" placeholder="Contoh: Pengukuran beban terakhir sebelum kontak" />
-        </div>
-      </div>
-
-      <div class="grid-4 grid-auto" style="margin-top: 10px;">
-        <div class="field"><label for="tlArusR">Arus Fasa R (A)</label><input id="tlArusR" type="number" step="any" min="0" class="tl-load-calc" /></div>
-        <div class="field"><label for="tlArusS">Arus Fasa S (A)</label><input id="tlArusS" type="number" step="any" min="0" class="tl-load-calc" /></div>
-        <div class="field"><label for="tlArusT">Arus Fasa T (A)</label><input id="tlArusT" type="number" step="any" min="0" class="tl-load-calc" /></div>
-        <div class="field"><label for="tlArusN">Arus Netral N (A)</label><input id="tlArusN" type="number" step="any" min="0" /></div>
-      </div>
-
-      <div class="grid-3 grid-auto" style="margin-top: 10px;">
-        <div class="field">
-          <label for="tlBebanKva">Beban Terhitung (kVA)</label>
-          <input id="tlBebanKva" type="text" readonly placeholder="-" />
-        </div>
-        <div class="field">
-          <label for="tlBebanPersen">Pembebanan (%)</label>
-          <input id="tlBebanPersen" type="text" readonly placeholder="-" />
-        </div>
-        <div class="field">
-          <label for="tlStatusPembebanan">Status Pembebanan (Otomatis)</label>
-          <input id="tlStatusPembebanan" type="text" readonly placeholder="-" />
-        </div>
-      </div>
-
-      <div id="tlLoadBadgeBox" class="alert-box alert-info">
-        <strong>Aturan Pembebanan:</strong> &lt; 30% = Underload • 30% – 80% = Normal • &gt; 80% = Overload.
-      </div>
-
-      <div class="section-head" style="margin-top: 20px;">
-        <h2 class="section-title">2. Penanganan Tindak Lanjut &amp; Data Trafo Baru / Relokasi</h2>
-      </div>
-
-      <div class="grid-2 grid-auto">
-        <div class="field">
-          <label for="tlStatus">Status Tindak Lanjut</label>
-          <select id="tlStatus">
-            <option value="Belum Ditindaklanjuti">Belum Ditindaklanjuti</option>
-            <option value="Dalam Proses">Dalam Proses</option>
-            <option value="Selesai">Selesai</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="tlJenis">Jenis Penanganan</label>
-          <select id="tlJenis">
-            <option value="">-- Pilih Jenis Penanganan --</option>
-            <option value="Ganti Trafo Baru">Ganti Trafo Baru</option>
-            <option value="Perbaikan (Pengetatan Baut / Penambahan Minyak)">Perbaikan (Pengetatan Baut / Penambahan Minyak)</option>
-            <option value="Manajemen Relokasi Trafo Lain">Manajemen Relokasi Trafo Lain</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="tlPanelGantiBaru" class="sub-group hidden">
-        <h3 class="sub-group-title">Detail Gardu &amp; Trafo Baru</h3>
-        <div class="grid-2 grid-auto">
-          <div class="field">
-            <label for="tlBaruKodeGardu">Kode Gardu / Lokasi Pemasangan</label>
-            <input id="tlBaruKodeGardu" type="text" placeholder="Otomatis mengikuti kode gardu laporan" />
-          </div>
-          <div class="field">
-            <label for="tlBaruNoSurat">No. Surat Permohonan / Berita Acara</label>
-            <input id="tlBaruNoSurat" type="text" placeholder="Contoh: 012/PERM-TRF/ULP-GST/XII/2026" />
-          </div>
-        </div>
-        <div class="grid-4 grid-auto" style="margin-top: 10px;">
-          <div class="field"><label for="tlBaruMerk">Merk Trafo Baru</label><input id="tlBaruMerk" type="text" /></div>
-          <div class="field"><label for="tlBaruSerial">No. Serial Trafo Baru</label><input id="tlBaruSerial" type="text" /></div>
-          <div class="field"><label for="tlBaruKapasitas">Kapasitas Baru (kVA)</label><input id="tlBaruKapasitas" type="number" step="any" /></div>
-          <div class="field"><label for="tlBaruTahun">Tahun Pembuatan</label><input id="tlBaruTahun" type="number" /></div>
-        </div>
-        <div class="field" style="margin-top: 10px;">
-          <label for="tlBaruCatatan">Uraian / Alasan Penggantian Trafo Baru</label>
-          <input id="tlBaruCatatan" type="text" placeholder="Ringkasan kondisi &amp; kebutuhan trafo baru" />
-        </div>
-      </div>
-
-      <div id="tlPanelPerbaikan" class="sub-group hidden">
-        <h3 class="sub-group-title">Detail Perbaikan (Pengetatan Baut / Penambahan Minyak)</h3>
-        <div class="grid-3 grid-auto">
-          <div class="field">
-            <label for="tlBautKet">Pengetatan Baut</label>
-            <input id="tlBautKet" type="text" placeholder="Contoh: Baut klem bushing &amp; body dikencangkan" />
-          </div>
-          <div class="field">
-            <label for="tlMinyakLiter">Penambahan Fluida Minyak (Liter)</label>
-            <input id="tlMinyakLiter" type="number" step="any" min="0" placeholder="Contoh: 15" />
-          </div>
-          <div class="field">
-            <label for="tlCatatanPerbaikan">Catatan Perbaikan</label>
-            <input id="tlCatatanPerbaikan" type="text" placeholder="Hasil perbaikan / kondisi minyak" />
-          </div>
-        </div>
-      </div>
-
-      <div id="tlPanelRelokasi" class="sub-group hidden">
-        <h3 class="sub-group-title">Detail Manajemen Relokasi Trafo Lain</h3>
-        <div class="grid-3 grid-auto">
-          <div class="field">
-            <label for="tlAsalGardu">Asal Gardu / Lokasi Trafo Lain</label>
-            <input id="tlAsalGardu" type="text" placeholder="Contoh: Gardu cadangan / eks-lokasi ..." />
-          </div>
-          <div class="field">
-            <label for="tlSpekRelokasi">Merk / No. Seri / Kapasitas (kVA)</label>
-            <input id="tlSpekRelokasi" type="text" placeholder="Contoh: Trafindo / SN-88 / 160 kVA" />
-          </div>
-          <div class="field">
-            <label for="tlAlasanRelokasi">Catatan Manajemen Trafo / Beban</label>
-            <input id="tlAlasanRelokasi" type="text" placeholder="Alasan relokasi &amp; pengaturan beban" />
-          </div>
-        </div>
-      </div>
-
-      <div class="sub-group">
-        <h3 class="sub-group-title">Foto Trafo Setelah Dipasang / Selesai Tindak Lanjut</h3>
-        <div class="field">
-          <label for="tlInstalledPhotoInput">Ambil / Pilih Foto Trafo Setelah Dipasang</label>
-          <input id="tlInstalledPhotoInput" type="file" accept="image/*" capture="environment" multiple />
-          <div id="tlInstalledPreviewGrid" class="photo-grid"></div>
-        </div>
-      </div>
-
-      <div class="section-head" style="margin-top: 20px;">
-        <h2 class="section-title">3. Penandatangan Surat Hasil Ukur &amp; Permohonan</h2>
-      </div>
-      <div class="grid-3 grid-auto">
-        <div class="field">
-          <label for="tlTtdPelaksana">Pelaksana / Petugas</label>
-          <input id="tlTtdPelaksana" type="text" />
-        </div>
-        <div class="field">
-          <label for="tlTtdTeamLeader">Team Leader / Diperiksa Oleh</label>
-          <input id="tlTtdTeamLeader" type="text" />
-        </div>
-        <div class="field">
-          <label for="tlTtdMengetahui">Mengetahui (Manager ULP Gunungsitoli)</label>
-          <input id="tlTtdMengetahui" type="text" />
-        </div>
-      </div>
-
-      <div class="section-head" style="margin-top: 20px;">
-        <h2 class="section-title">4. Kronologis Kejadian / Pengukuran (Dapat Diperbarui TL)</h2>
-      </div>
-      <p style="font-size: 0.82rem; color: var(--muted); margin-top: -6px;">
-        Team Leader dapat mengubah jam/uraian, mengurangi (menghapus), atau menambah baris kronologis sebelum disimpan dan dicetak menjadi surat/laporan.
-      </p>
-      <div id="tlChronoContainer"></div>
-      <button type="button" id="tlAddChronoBtn" class="btn-outline btn-sm">+ Tambah Baris Kronologis</button>
-
-      <div id="tlSaveBanner" class="status-banner alert-ok"></div>
-
-      <div class="grid-2 grid-auto" style="margin-top: 14px;">
-        <button type="submit" class="btn-primary">Simpan Tindak Lanjut</button>
-        <button type="button" id="btnBuildDocFromTl" class="btn-accent">Buat Surat Hasil Ukur &amp; Permohonan</button>
-      </div>
-    </form>
-
-    <section id="tlDocSection" class="card hidden">
-      <div class="section-head">
-        <h2 class="section-title">Dokumen Hasil Ukur &amp; Surat Permohonan</h2>
-        <div class="page-tabs no-print">
-          <button type="button" id="btnPrintTlDoc" class="btn-primary btn-sm">Cetak / PDF</button>
-          <button type="button" id="btnCopyTlDoc" class="btn-outline btn-sm">Salin Teks</button>
-        </div>
-      </div>
-      <div id="tlDocSheet" class="surat-sheet"></div>
-    </section>
-  </section>
-
-  <!-- ==================== HALAMAN 3: DASHBOARD PIN ==================== -->
-  <section id="pageDashboard" class="container hidden">
-    <div id="dashLockedCard" class="card">
-      <div class="section-head">
-        <h2 class="section-title">3. Dashboard Monitoring (Terkunci PIN)</h2>
-      </div>
-      <p style="font-size: 0.88rem; color: var(--muted); margin-top: 0;">
-        Masukkan PIN yang terdaftar pada sheet <strong>PIN</strong> di Google Spreadsheet untuk membuka dashboard.
-      </p>
-      <form id="dashPinForm">
-        <div class="grid-2 grid-auto">
-          <div class="field">
-            <label for="dashPinInput">Kode PIN</label>
-            <input id="dashPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN" required />
-          </div>
-          <div class="field" style="justify-content: end;">
-            <button type="submit" class="btn-primary">Buka Dashboard</button>
-          </div>
-        </div>
-        <div id="dashPinError" class="alert-box alert-danger hidden"></div>
-      </form>
-    </div>
-
-    <div id="dashUnlockedCard" class="hidden">
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">Dashboard Monitoring Megger &amp; Tindak Lanjut — ULP Gunungsitoli</h2>
-          <div class="page-tabs">
-            <button type="button" id="btnDashRefresh" class="btn-outline btn-sm">Refresh</button>
-            <button type="button" id="btnDashLock" class="btn-danger-soft btn-sm">Kunci PIN</button>
-          </div>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-card"><div class="kpi-label">Total Laporan</div><div id="kpiTotal" class="kpi-val">0</div></div>
-          <div class="kpi-card"><div class="kpi-label">Trafo Kontak</div><div id="kpiKontak" class="kpi-val" style="color: var(--danger);">0</div></div>
-          <div class="kpi-card"><div class="kpi-label">Tidak Kontak</div><div id="kpiAman" class="kpi-val" style="color: var(--ok);">0</div></div>
-          <div class="kpi-card"><div class="kpi-label">Selesai Tindak Lanjut</div><div id="kpiSelesai" class="kpi-val" style="color: var(--primary);">0</div></div>
-        </div>
-
-        <div class="sub-group" style="margin-top: 0;">
-          <div class="grid-4 grid-auto">
-            <div class="field">
-              <label for="fSearch">Cari ID / Gardu / Desa / Petugas</label>
-              <input id="fSearch" type="search" placeholder="Ketik kata kunci..." />
-            </div>
-            <div class="field">
-              <label for="fDeteksi">Hasil Deteksi</label>
-              <select id="fDeteksi">
-                <option value="ALL">Semua</option>
-                <option value="Trafo kontak">Trafo kontak</option>
-                <option value="Tidak kontak">Tidak kontak</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="fPenyulang">Penyulang</label>
-              <select id="fPenyulang">
-                <option value="ALL">Semua Penyulang</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="fTindak">Status Tindak Lanjut</label>
-              <select id="fTindak">
-                <option value="ALL">Semua Status</option>
-                <option value="Belum Ditindaklanjuti">Belum Ditindaklanjuti</option>
-                <option value="Dalam Proses">Dalam Proses</option>
-                <option value="Selesai">Selesai</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid-3 grid-auto" style="margin-top: 10px; align-items: end;">
-            <div class="field"><label for="fDateFrom">Dari Tanggal</label><input id="fDateFrom" type="date" /></div>
-            <div class="field"><label for="fDateTo">Sampai Tanggal</label><input id="fDateTo" type="date" /></div>
-            <div><button type="button" id="btnResetDashFilter" class="btn-outline" style="width: 100%;">Reset Filter</button></div>
-          </div>
-        </div>
-
-        <div id="dashBanner" class="status-banner alert-ok"></div>
-        <div id="dashRecordsList" style="margin-top: 14px;"></div>
-      </div>
-
-      <section id="dashDocSection" class="card hidden">
-        <div class="section-head">
-          <h2 class="section-title">Cetak Surat Laporan &amp; Permohonan (Dashboard)</h2>
-          <div class="page-tabs no-print">
-            <button type="button" id="btnPrintDashDoc" class="btn-primary btn-sm">Cetak / PDF</button>
-            <button type="button" id="btnCopyDashDoc" class="btn-outline btn-sm">Salin Teks</button>
-          </div>
-        </div>
-        <div id="dashDocSheet" class="surat-sheet"></div>
-      </section>
-    </div>
-  </section>
-
-  <!-- Modal Detail Record Dashboard -->
-  <div id="dashDetailModal" class="modal-backdrop no-print" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="section-head">
-        <h2 id="dashDetailTitle" class="section-title">Detail Laporan</h2>
-        <button type="button" id="closeDashDetail" class="btn-outline btn-sm">Tutup</button>
-      </div>
-      <div id="dashDetailBody"></div>
+      <div class="table-summary" id="tableSummary">Memuat data...</div>
     </div>
   </div>
 
-  <script>
-    // =========================================================================
-    // ENDPOINT APPS SCRIPT TERTANAM OTOMATIS KE SEMUA HALAMAN
-    // =========================================================================
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/GANTI_DENGAN_URL_WEB_APP_ANDA/exec";
+  <section class="content-grid">
+    <div class="table-panel">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="code"><span>Kode Gardu</span><span class="sort-indicator">↕</span></button></th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="feeder"><span>Penyulang</span><span class="sort-indicator">↕</span></button></th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="condition"><span>Jenis Kondisi</span><span class="sort-indicator">↕</span></button></th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="capacity"><span>Kapasitas</span><span class="sort-indicator">↕</span></button></th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="load"><span>Beban</span><span class="sort-indicator">↕</span></button></th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="unbalance"><span>Unbalance</span><span class="sort-indicator">↕</span></button></th>
+              <th aria-sort="none"><button class="sort-header" type="button" data-sort-key="status"><span>Status / Prioritas HAR</span><span class="sort-indicator">↕</span></button></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="8" class="loading">Memuat data monitoring...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <span id="tableFooterInfo">Menunggu data</span>
+        <div class="pagination">
+          <button class="page-btn" id="prevPage" onclick="changePage(-1)" disabled>‹</button>
+          <span class="page-number" id="pageInfo">1 / 1</span>
+          <button class="page-btn" id="nextPage" onclick="changePage(1)" disabled>›</button>
+        </div>
+      </div>
+    </div>
 
-    const STORAGE_INPUT_DRAFT = "ulp_gst_v7_input_draft";
-    const STORAGE_CHECKLIST = "ulp_gst_v7_checklist";
-    const STORAGE_PENYULANG = "ulp_gst_v7_penyulang";
-    const STORAGE_OFFLINE_QUEUE = "ulp_gst_v7_offline_queue";
+    <aside class="detail-panel" id="detailPanel">
+      <div class="detail-header"><div class="detail-header-title">DETAIL GARDU</div></div>
+      <div class="detail-body" id="detailBody">
+        <div class="detail-empty">
+          <div class="detail-empty-icon">⌖</div>
+          Pilih salah satu baris gardu untuk melihat informasi lengkap di sini.
+        </div>
+      </div>
+    </aside>
+  </section>
+</main>
 
-    const DEFAULT_PENYULANG = [
-      "Penyulang Kota 1",
-      "Penyulang Kota 2",
-      "Penyulang Saombo",
-      "Penyulang Idanoi",
-      "Penyulang Afia",
-      "Penyulang Alo'oa"
-    ];
+<script>
+  const state = {
+    sessionToken: '',
+    browserId: '',
+    data: [],
+    feeders: [],
+    conditions: [],
+    filteredData: [],
+    defaultFilteredData: [],
+    sorting: { key: '', direction: 'desc', mode: 'default' },
+    currentPage: 1,
+    pageSize: 25,
+    selectedKey: '',
+    justLoggedIn: false
+  };
 
-    const DEFAULT_CHECKLIST = [
-      { id: "PB_R", category: "Primer - Body", label: "R - Body", unit: "GΩ", requirePhoto: true, order: 1 },
-      { id: "PB_S", category: "Primer - Body", label: "S - Body", unit: "GΩ", requirePhoto: true, order: 2 },
-      { id: "PB_T", category: "Primer - Body", label: "T - Body", unit: "GΩ", requirePhoto: true, order: 3 },
-      { id: "PP_RS", category: "Primer - Primer", label: "R - S", unit: "GΩ", requirePhoto: true, order: 4 },
-      { id: "PP_RT", category: "Primer - Primer", label: "R - T", unit: "GΩ", requirePhoto: true, order: 5 },
-      { id: "PP_ST", category: "Primer - Primer", label: "S - T", unit: "GΩ", requirePhoto: true, order: 6 },
-      { id: "PS_RR", category: "Primer - Sekunder", label: "R - r", unit: "GΩ", requirePhoto: true, order: 7 },
-      { id: "PS_SS", category: "Primer - Sekunder", label: "S - s", unit: "GΩ", requirePhoto: true, order: 8 },
-      { id: "PS_TT", category: "Primer - Sekunder", label: "T - t", unit: "GΩ", requirePhoto: true, order: 9 },
-      { id: "SB_R", category: "Sekunder - Body", label: "r - Body", unit: "GΩ", requirePhoto: true, order: 10 },
-      { id: "SB_S", category: "Sekunder - Body", label: "s - Body", unit: "GΩ", requirePhoto: true, order: 11 },
-      { id: "SB_T", category: "Sekunder - Body", label: "t - Body", unit: "GΩ", requirePhoto: true, order: 12 },
-      { id: "SB_N", category: "Sekunder - Body", label: "n - Body", unit: "GΩ", requirePhoto: true, order: 13 },
-      { id: "SS_RS", category: "Sekunder - Sekunder", label: "r - s", unit: "GΩ", requirePhoto: true, order: 14 },
-      { id: "SS_ST", category: "Sekunder - Sekunder", label: "s - t", unit: "GΩ", requirePhoto: true, order: 15 },
-      { id: "SS_RT", category: "Sekunder - Sekunder", label: "r - t", unit: "GΩ", requirePhoto: true, order: 16 },
-      { id: "SS_RN", category: "Sekunder - Sekunder", label: "r - n", unit: "GΩ", requirePhoto: true, order: 17 },
-      { id: "SS_SN", category: "Sekunder - Sekunder", label: "s - n", unit: "GΩ", requirePhoto: true, order: 18 },
-      { id: "SS_TN", category: "Sekunder - Sekunder", label: "t - n", unit: "GΩ", requirePhoto: true, order: 19 }
-    ];
+  const CONDITION_ORDER = ['OVERLOAD', 'UNBALANCE', 'MIMIR', 'UNDERLOAD'];
+  const CONDITION_COLORS = {
+    OVERLOAD: '#dc2626',
+    UNBALANCE: '#d97706',
+    MIMIR: '#2563eb',
+    UNDERLOAD: '#0891b2'
+  };
+  const CONDITION_ICONS = {
+    OVERLOAD: '⚡',
+    UNBALANCE: '⚖️',
+    MIMIR: '💧',
+    UNDERLOAD: '♻️'
+  };
 
-    let checklistItems = [...DEFAULT_CHECKLIST];
-    let penyulangList = [...DEFAULT_PENYULANG];
-    let meggerValues = {};
-    let meggerItemPhotos = {};
-    let nameplatePhotos = [];
-    let tlInstalledPhotos = [];
-    let offlineQueue = [];
+  const SESSION_STORAGE_KEY = 'kondisiGarduSessionToken';
+  const BROWSER_ID_KEY = 'kondisiGarduBrowserId';
 
-    let reportOptions = [];
-    let loadedTlRecord = null;
-    let dashRecords = [];
-    let dashUnlocked = false;
-    let verifiedPin = "";
+  // Transport API: GitHub Pages -> Apps Script melalui POST form.
+  // HTML Service memakai iframe bertingkat, sehingga postMessage langsung
+  // ke/dari contentWindow iframe luar tidak dapat diandalkan.
+  const BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbwCR29A3dEW1cCvJ0mN-bI2MPOpOud0GtnYb7z1wy2pPMoZNrd9N59MTW-ABRMLCM-z/exec';
+  const API_METHODS = new Set(['loginWithPin', 'getAppBootstrap', 'getMonitoringData', 'logoutFromWebApp', 'touchSession']);
+  const bridgePending = new Map();
+  const BRIDGE_CHANNEL = (() => {
+    const bytes = new Uint8Array(24);
+    window.crypto.getRandomValues(bytes);
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  })();
+  let bridgeFrame = null;
+  let requestSequence = 0;
 
-    function getScriptUrl() {
-      if (DEFAULT_SCRIPT_URL && !DEFAULT_SCRIPT_URL.includes("GANTI_DENGAN_URL_WEB_APP_ANDA")) {
-        return DEFAULT_SCRIPT_URL.trim();
+  function initializeBridge() {
+    bridgeFrame = document.createElement('iframe');
+    bridgeFrame.title = 'Koneksi layanan data';
+    bridgeFrame.name = 'kondisiGarduBridgeFrame';
+    bridgeFrame.setAttribute('aria-hidden', 'true');
+    bridgeFrame.tabIndex = -1;
+    bridgeFrame.style.cssText = 'position:absolute;width:1px;height:1px;left:-10000px;top:-10000px;border:0;';
+    window.addEventListener('message', handleBridgeMessage);
+    bridgeFrame.src = BRIDGE_URL;
+    document.body.appendChild(bridgeFrame);
+  }
+
+  function handleBridgeMessage(event) {
+    // Respons berasal dari halaman hasil doPost di sandbox Google.
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(event.origin)) return;
+    const message = event.data;
+    if (!message || typeof message !== 'object' || message.channel !== BRIDGE_CHANNEL) return;
+    if (message.type !== 'GARDU_API_RESPONSE' || typeof message.id !== 'string') return;
+
+    const pending = bridgePending.get(message.id);
+    if (!pending) return;
+    bridgePending.delete(message.id);
+    window.clearTimeout(pending.timeout);
+    if (message.error) pending.reject(new Error(String(message.error)));
+    else pending.resolve(message.result);
+  }
+
+  async function apiCall(method, ...args) {
+    if (!API_METHODS.has(method)) throw new Error('Metode API tidak diizinkan.');
+    if (!bridgeFrame) throw new Error('Frame layanan data belum siap.');
+
+    const id = 'req-' + (++requestSequence) + '-' + Date.now();
+    const payload = { channel: BRIDGE_CHANNEL, id, method, args };
+
+    return new Promise((resolve, reject) => {
+      const timeout = window.setTimeout(() => {
+        bridgePending.delete(id);
+        reject(new Error('Permintaan ke server melewati batas waktu.'));
+      }, 30000);
+      bridgePending.set(id, { resolve, reject, timeout });
+
+      try {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = BRIDGE_URL;
+        form.target = bridgeFrame.name;
+        form.enctype = 'application/x-www-form-urlencoded';
+        form.style.display = 'none';
+
+        const field = document.createElement('input');
+        field.type = 'hidden';
+        field.name = 'payload';
+        field.value = JSON.stringify(payload);
+        form.appendChild(field);
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
+      } catch (error) {
+        window.clearTimeout(timeout);
+        bridgePending.delete(id);
+        reject(error);
       }
-      return "";
+    });
+  }
+
+  // Perpanjang idle timeout hanya saat ada aktivitas nyata dari pengguna.
+  let lastTouchSentAt = 0;
+  function registerUserActivity() {
+    if (!state.sessionToken || document.hidden) return;
+    const now = Date.now();
+    if (now - lastTouchSentAt < 30000) return;
+    lastTouchSentAt = now;
+    apiCall('touchSession', state.sessionToken).catch(error => {
+      if (String(error.message || '').includes('SESI_INVALID')) handleError(error);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('feederFilter').addEventListener('change', () => applyFilters({ resetSorting: true }));
+    document.getElementById('conditionFilter').addEventListener('change', () => applyFilters({ resetSorting: true }));
+    document.getElementById('searchInput').addEventListener('input', () => applyFilters({ resetSorting: false }));
+    document.querySelectorAll('.sort-header[data-sort-key]').forEach(button => {
+      button.addEventListener('click', () => activateColumnSort(button.dataset.sortKey));
+    });
+    document.getElementById('mobileSortSelect').addEventListener('change', event => {
+      const key = event.target.value;
+      if (!key) {
+        resetColumnSort();
+      } else {
+        setColumnSort(key, 'asc');
+      }
+    });
+    document.getElementById('mobileSortDirection').addEventListener('click', toggleColumnSortDirection);
+    document.getElementById('pinForm').addEventListener('submit', submitPin);
+    window.addEventListener('storage', handleSessionStorageChange);
+    ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(type => {
+      window.addEventListener(type, registerUserActivity, {passive:true});
+    });
+    initializeBridge();
+    loadApplication();
+  });
+
+  function getBrowserId() {
+    let id = localStorage.getItem(BROWSER_ID_KEY);
+    if (!id) {
+      id = (window.crypto && typeof crypto.randomUUID === 'function')
+        ? crypto.randomUUID()
+        : 'browser-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+      localStorage.setItem(BROWSER_ID_KEY, id);
+    }
+    return id;
+  }
+
+  function hideStartupGate() {
+    document.getElementById('startupGate').hidden = true;
+  }
+
+  // Tampilkan layar persiapan ketika server sudah menerima PIN,
+  // agar form PIN kosong tidak sempat terlihat selama validasi sesi.
+  function showStartupGate() {
+    document.getElementById('loginGate').hidden = true;
+    document.getElementById('mainContainer').hidden = true;
+    document.getElementById('startupGate').hidden = false;
+  }
+
+  function loadApplication() {
+    state.browserId = getBrowserId();
+    const savedToken = localStorage.getItem(SESSION_STORAGE_KEY) || sessionStorage.getItem(SESSION_STORAGE_KEY) || '';
+
+    // Migrasikan token sesi versi lama dari sessionStorage ke localStorage.
+    if (savedToken) {
+      localStorage.setItem(SESSION_STORAGE_KEY, savedToken);
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
     }
 
-    // Notifikasi Toast Mengambang
-    function showToast(message, type = "info", durationMs = 4800) {
-      const container = document.getElementById("toastContainer");
-      const toast = document.createElement("div");
-      toast.className = `toast toast-${type}`;
-      toast.innerHTML = `
-        <span>${esc(message)}</span>
-        <button type="button" class="toast-close" aria-label="Tutup">✕</button>
-      `;
-      const removeToast = () => {
-        if (toast.parentNode) toast.parentNode.removeChild(toast);
+    if (!savedToken) {
+      hideStartupGate();
+      showLoginGate('');
+      return;
+    }
+
+    // Jangan tampilkan form PIN selama server masih memeriksa sesi yang tersimpan.
+    state.sessionToken = savedToken;
+    apiCall('getAppBootstrap', state.sessionToken)
+      .then(handleBootstrap)
+      .catch(handleBootstrapError);
+  }
+
+  // Sinkronkan login/logout antar-tab pada browser yang sama.
+  function handleSessionStorageChange(event) {
+    if (event.key !== SESSION_STORAGE_KEY) return;
+
+    const nextToken = event.newValue || '';
+    if (!nextToken) {
+      if (state.sessionToken) {
+        state.sessionToken = '';
+        state.justLoggedIn = false;
+        state.data = [];
+        state.filteredData = [];
+        showLoginGate('Sesi telah diakhiri. Masukkan PIN untuk melanjutkan.');
+      }
+      return;
+    }
+
+    if (nextToken === state.sessionToken) return;
+
+    state.sessionToken = nextToken;
+    state.justLoggedIn = false;
+    apiCall('getAppBootstrap', state.sessionToken)
+      .then(handleBootstrap)
+      .catch(handleBootstrapError);
+  }
+
+  function showLoginGate(message) {
+    hideStartupGate();
+    document.getElementById('mainContainer').hidden = true;
+    const gate = document.getElementById('loginGate');
+    gate.hidden = false;
+    document.getElementById('logoutBtn').hidden = true;
+    document.getElementById('userInfo').textContent = 'Belum login';
+    const messageBox = document.getElementById('loginMessage');
+    messageBox.textContent = message || '';
+    messageBox.className = 'login-message' + (message ? ' error' : '');
+    window.setTimeout(() => document.getElementById('pinInput').focus(), 50);
+  }
+
+  function hideLoginGate() {
+    // Sembunyikan layar pembuka setelah sesi berhasil divalidasi.
+    // Tanpa baris ini, startupGate tetap menutupi dashboard ketika token lama masih aktif.
+    hideStartupGate();
+    document.getElementById('loginGate').hidden = true;
+    document.getElementById('mainContainer').hidden = false;
+    document.getElementById('userInfo').innerHTML = '<strong>Sesi PIN aktif</strong><br><span class="user-role">Akses terverifikasi</span>';
+    document.getElementById('logoutBtn').hidden = false;
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById('toastMessage');
+    document.getElementById('toastText').textContent = message;
+    toast.hidden = false;
+    requestAnimationFrame(() => toast.classList.add('show'));
+    window.setTimeout(() => {
+      toast.classList.remove('show');
+      window.setTimeout(() => { toast.hidden = true; }, 250);
+    }, 2000);
+  }
+
+  function submitPin(event) {
+    event.preventDefault();
+    const input = document.getElementById('pinInput');
+    const button = document.getElementById('loginBtn');
+    const message = document.getElementById('loginMessage');
+    const pin = input.value.trim();
+
+    button.disabled = true;
+    button.textContent = 'Memeriksa...';
+    message.textContent = '';
+    message.className = 'login-message';
+
+    apiCall('loginWithPin', pin, state.browserId).then(result => {
+      button.disabled = false;
+      button.textContent = 'Masuk';
+
+      if (!result || !result.success || !result.token) {
+        message.textContent = result?.locked
+          ? 'Login sementara dibatasi. Silakan coba beberapa saat lagi.'
+          : 'PIN tidak valid. Silakan coba kembali.';
+        message.className = 'login-message error';
+        input.select();
+        return;
+      }
+
+      state.sessionToken = result.token;
+      lastTouchSentAt = Date.now();
+      state.justLoggedIn = true;
+      localStorage.setItem(SESSION_STORAGE_KEY, result.token);
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      showStartupGate();
+      input.value = '';
+      return apiCall('getAppBootstrap', state.sessionToken)
+        .then(handleBootstrap)
+        .catch(handleBootstrapError);
+    }).catch(error => {
+      button.disabled = false;
+      button.textContent = 'Masuk';
+      message.textContent = 'Login belum dapat diproses. ' + (error.message || 'Silakan coba kembali.');
+      message.className = 'login-message error';
+    });
+  }
+
+  function handleBootstrap(result) {
+    if (!result || !result.authorized) {
+      state.sessionToken = '';
+      state.justLoggedIn = false;
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      showLoginGate(result?.message || 'Sesi tidak valid. Silakan masukkan PIN kembali.');
+      return;
+    }
+
+    hideLoginGate();
+    if (state.justLoggedIn) {
+      state.justLoggedIn = false;
+      showToast('PIN benar. Selamat datang.');
+    }
+    refreshData();
+  }
+
+  function handleBootstrapError(error) {
+    state.sessionToken = '';
+    state.justLoggedIn = false;
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    const message = error && error.message
+      ? error.message
+      : 'Gagal memeriksa sesi. Periksa koneksi lalu coba kembali.';
+    showLoginGate(message);
+  }
+
+  function openLogoutConfirmation() {
+    const dialog = document.getElementById('logoutConfirm');
+    document.getElementById('logoutConfirmBtn').disabled = false;
+    dialog.hidden = false;
+    document.getElementById('logoutCancelBtn').focus();
+  }
+
+  function cancelLogout() {
+    document.getElementById('logoutConfirm').hidden = true;
+    document.getElementById('logoutBtn').focus();
+  }
+
+  function confirmLogout() {
+    document.getElementById('logoutConfirm').hidden = true;
+    const confirmButton = document.getElementById('logoutConfirmBtn');
+    confirmButton.disabled = true;
+    logoutApp();
+  }
+
+  function logoutApp() {
+    const token = state.sessionToken;
+    state.sessionToken = '';
+    state.justLoggedIn = false;
+    localStorage.removeItem(SESSION_STORAGE_KEY);
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    state.data = [];
+    state.filteredData = [];
+
+    apiCall('logoutFromWebApp', token)
+      .finally(() => showLoginGate('Sesi telah diakhiri.'));
+  }
+
+  function refreshData() {
+    const button = document.getElementById('refreshBtn');
+    button.disabled = true;
+    button.textContent = 'Memuat...';
+    hideMessage();
+
+    apiCall('getMonitoringData', state.sessionToken)
+      .then(handleMonitoringData)
+      .catch(handleError);
+  }
+
+  function handleMonitoringData(result) {
+    const button = document.getElementById('refreshBtn');
+    button.disabled = false;
+    button.textContent = '↻ Refresh Data';
+
+    if (!result || !result.success) {
+      showMessage('Data monitoring gagal dibaca.', 'error');
+      return;
+    }
+
+    state.data = (result.data || []).map(row => ({
+      ...row,
+      conditions: Array.isArray(row.conditions) ? row.conditions : splitConditionText(row.condition),
+      mapsUrl: row.mapsUrl || ''
+    }));
+
+    state.feeders = [...new Set(state.data.map(row => row.feeder).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'id'));
+
+    state.conditions = [...new Set(state.data.flatMap(row => row.conditions))]
+      .sort((a, b) => {
+        const ai = CONDITION_ORDER.indexOf(a);
+        const bi = CONDITION_ORDER.indexOf(b);
+        if (ai !== -1 && bi !== -1) return ai - bi;
+        if (ai !== -1) return -1;
+        if (bi !== -1) return 1;
+        return a.localeCompare(b, 'id');
+      });
+
+    populateFilters();
+    document.getElementById('lastRefresh').textContent = 'Diperbarui: ' + new Date().toLocaleTimeString('id-ID');
+    applyFilters({ resetSorting: true });
+    showMessage(state.data.length.toLocaleString('id-ID') + ' baris data berhasil dimuat.', 'info');
+  }
+
+  function populateFilters() {
+    const feederSelect = document.getElementById('feederFilter');
+    const conditionSelect = document.getElementById('conditionFilter');
+
+    feederSelect.innerHTML = '<option value="">SEMUA PENYULANG</option>' + state.feeders.map(feeder =>
+      `<option value="${escapeHtml(feeder)}">${escapeHtml(feeder)}</option>`
+    ).join('');
+
+    conditionSelect.innerHTML = '<option value="">SEMUA KONDISI</option>' + state.conditions.map(condition =>
+      `<option value="${escapeHtml(condition)}">${escapeHtml(condition)}</option>`
+    ).join('');
+
+    feederSelect.disabled = false;
+    conditionSelect.disabled = false;
+    document.getElementById('searchInput').disabled = false;
+    document.getElementById('resetBtn').disabled = false;
+  }
+
+  // Normalisasi kode gardu: GS10 / gs 10 / GS-10 menjadi GS 010.
+  // Hanya input dua huruf diikuti 1-3 angka yang dianggap sebagai kode gardu.
+  function normalizeGarduCode(value) {
+    const compact = String(value || '').trim().toUpperCase().replace(/[\s._-]+/g, '');
+    const match = compact.match(/^([A-Z]{2})(\d{1,3})$/);
+    if (!match) return '';
+    return match[1] + ' ' + match[2].padStart(3, '0');
+  }
+
+  function applyFilters(options = {}) {
+    const resetSorting = options.resetSorting !== false;
+    const feeder = document.getElementById('feederFilter').value;
+    const conditionSelect = document.getElementById('conditionFilter');
+    const rawSearch = document.getElementById('searchInput').value.trim();
+    const normalizedCode = normalizeGarduCode(rawSearch);
+    const search = rawSearch.toLowerCase();
+
+    // Pencarian kode gardu tidak boleh terhalang filter jenis kondisi yang aktif.
+    if (normalizedCode && conditionSelect.value) conditionSelect.value = '';
+    const condition = conditionSelect.value;
+
+    if (resetSorting) state.sorting = { key: '', direction: 'desc', mode: 'default' };
+
+    const feederRows = state.data.filter(row => !feeder || row.feeder === feeder);
+    renderKPI(feederRows);
+
+    const filtered = feederRows.filter(row => {
+      const matchCondition = !condition || row.conditions.includes(condition);
+      if (normalizedCode) {
+        const rowCode = normalizeGarduCode(row.code);
+        return rowCode === normalizedCode;
+      }
+      const searchable = [row.code, row.feeder, row.condition, row.status].join(' ').toLowerCase();
+      return matchCondition && (!search || searchable.includes(search));
+    });
+
+    state.defaultFilteredData = [...filtered].sort((a, b) => compareDefaultRows(a, b, condition));
+    state.filteredData = getCurrentlySortedRows();
+    state.currentPage = 1;
+    state.selectedKey = '';
+    resetDetail();
+    updateSortControls();
+    renderTable();
+
+    document.getElementById('tableSummary').textContent =
+      state.filteredData.length.toLocaleString('id-ID') + ' gardu ditampilkan';
+    document.getElementById('kpiScope').textContent = feeder ? 'Penyulang: ' + feeder : 'Semua penyulang';
+  }
+
+  function compareDefaultRows(a, b, selectedCondition) {
+    const condition = String(selectedCondition || '').toUpperCase();
+
+    if (condition === 'OVERLOAD') {
+      const rankDiff = overloadSortRank(a.load) - overloadSortRank(b.load);
+      if (rankDiff !== 0) return rankDiff;
+      return parseNumeric(b.load) - parseNumeric(a.load);
+    }
+
+    if (condition === 'UNBALANCE') {
+      const rankDiff = unbalanceSortRank(a.unbalance) - unbalanceSortRank(b.unbalance);
+      if (rankDiff !== 0) return rankDiff;
+      return parseNumeric(b.unbalance) - parseNumeric(a.unbalance);
+    }
+
+    if (condition === 'MIMIR') {
+      const rankDiff = mimirSortRank(a.status) - mimirSortRank(b.status);
+      if (rankDiff !== 0) return rankDiff;
+      const ageDiff = parseNumeric(b.age) - parseNumeric(a.age);
+      if (ageDiff !== 0) return ageDiff;
+      return parseInspectionDate(a.date) - parseInspectionDate(b.date);
+    }
+
+    if (condition === 'UNDERLOAD') {
+      const aCheck = String(a.status || '').toUpperCase().includes('PERIKSA');
+      const bCheck = String(b.status || '').toUpperCase().includes('PERIKSA');
+      if (aCheck !== bCheck) return aCheck ? -1 : 1;
+      const loadDiff = parseNumeric(a.load) - parseNumeric(b.load);
+      if (loadDiff !== 0) return loadDiff;
+      return parseNumeric(b.age) - parseNumeric(a.age);
+    }
+
+    const rankDiff = priorityRank(a.status) - priorityRank(b.status);
+    if (rankDiff !== 0) return rankDiff;
+    const loadDiff = parseNumeric(b.load) - parseNumeric(a.load);
+    if (loadDiff !== 0) return loadDiff;
+    return parseNumeric(b.unbalance) - parseNumeric(a.unbalance);
+  }
+
+  function parseRatioValue(value) {
+    if (value === null || value === undefined || String(value).trim() === '') return 0;
+    const parsed = parseNumeric(value);
+    const text = String(value);
+    if (text.includes('%') || Math.abs(parsed) > 2) return parsed / 100;
+    return parsed;
+  }
+
+  function overloadSortRank(value) {
+    const load = parseRatioValue(value);
+    if (load > 1.2) return 0;
+    if (load > 1.1) return 1;
+    if (load > 1.0) return 2;
+    if (load > 0.9) return 3;
+    return 4;
+  }
+
+  function unbalanceSortRank(value) {
+    const unbalance = parseRatioValue(value);
+    if (unbalance > 0.3) return 0;
+    if (unbalance > 0.2) return 1;
+    if (unbalance > 0.15) return 2;
+    if (unbalance > 0.1) return 3;
+    return 4;
+  }
+
+  function mimirSortRank(status) {
+    const value = String(status || '').toUpperCase();
+    if (value.includes('ADA (MENETES)')) return 1;
+    if (value.includes('ADA (MEREMBES)')) return 2;
+    if (/\bADA\b/.test(value)) return 3;
+    if (value.includes('PERLU VERIFIKASI')) return 4;
+    // CENTRAL KONDISI menyimpan satu status utama per gardu.
+    // Jika status utamanya berasal dari kondisi lain, urutan MIMIR
+    // menggunakan usia temuan sebagai pembanding yang tersedia.
+    return 5;
+  }
+
+  function parseInspectionDate(value) {
+    if (value instanceof Date && !Number.isNaN(value.getTime())) return value.getTime();
+    const text = String(value || '').trim();
+    if (!text) return 0;
+
+    let match = text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+    if (match) return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1])).getTime();
+
+    const parsed = Date.parse(text);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+
+  function getCurrentlySortedRows() {
+    const rows = [...state.defaultFilteredData];
+    const key = state.sorting.key;
+    if (!key || state.sorting.mode === 'default') return rows;
+
+    const originalOrder = new Map(rows.map((row, index) => [row, index]));
+    rows.sort((a, b) => {
+      const aValue = getColumnSortValue(a, key);
+      const bValue = getColumnSortValue(b, key);
+
+      // Nilai kosong selalu di bagian bawah, baik ascending maupun descending.
+      if (aValue === null && bValue !== null) return 1;
+      if (aValue !== null && bValue === null) return -1;
+      if (aValue === null && bValue === null) {
+        return originalOrder.get(a) - originalOrder.get(b);
+      }
+
+      let comparison = compareColumnValues(aValue, bValue, key);
+      if (state.sorting.direction === 'desc') comparison *= -1;
+      if (comparison !== 0) return comparison;
+
+      // Jika nilai kolom sama, pertahankan urutan prioritas default.
+      return originalOrder.get(a) - originalOrder.get(b);
+    });
+    return rows;
+  }
+
+  function getColumnSortValue(row, key) {
+    if (key === 'code' || key === 'feeder' || key === 'condition') {
+      const value = String(row[key] ?? '').trim();
+      return value ? value : null;
+    }
+    if (key === 'capacity' || key === 'load' || key === 'unbalance') {
+      const raw = row[key];
+      if (raw === null || raw === undefined || String(raw).trim() === '') return null;
+      const value = parseNumeric(raw);
+      return Number.isFinite(value) ? value : null;
+    }
+    if (key === 'status') {
+      const value = String(row.status ?? '').trim();
+      return value ? value : null;
+    }
+    return null;
+  }
+
+  function compareColumnValues(a, b, key) {
+    if (key === 'capacity' || key === 'load' || key === 'unbalance') return a - b;
+    if (key === 'status') {
+      const rankDiff = priorityRank(a) - priorityRank(b);
+      if (rankDiff !== 0) return rankDiff;
+    }
+    return String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' });
+  }
+
+  function activateColumnSort(key) {
+    if (!key) return;
+
+    if (state.sorting.key !== key || state.sorting.mode === 'default') {
+      // Klik pertama pada kolom: ascending.
+      state.sorting = { key: key, direction: 'asc', mode: 'asc' };
+    } else if (state.sorting.mode === 'asc') {
+      // Klik kedua pada kolom yang sama: descending.
+      state.sorting = { key: key, direction: 'desc', mode: 'desc' };
+    } else {
+      // Klik ketiga: kembali ke urutan default kondisi terpilih.
+      state.sorting = { key: '', direction: 'asc', mode: 'default' };
+    }
+
+    applyManualSort();
+  }
+
+  function setColumnSort(key, direction) {
+    if (!key) {
+      resetColumnSort();
+      return;
+    }
+    const normalizedDirection = direction === 'desc' ? 'desc' : 'asc';
+    state.sorting = {
+      key: key,
+      direction: normalizedDirection,
+      mode: normalizedDirection
+    };
+    applyManualSort();
+  }
+
+  function toggleColumnSortDirection() {
+    if (!state.sorting.key) return;
+
+    if (state.sorting.mode === 'asc') {
+      state.sorting = {
+        key: state.sorting.key,
+        direction: 'desc',
+        mode: 'desc'
       };
-      toast.querySelector(".toast-close").addEventListener("click", removeToast);
-      container.appendChild(toast);
-      if (durationMs > 0) {
-        setTimeout(removeToast, durationMs);
-      }
+    } else if (state.sorting.mode === 'desc') {
+      state.sorting = { key: '', direction: 'asc', mode: 'default' };
+    } else {
+      return;
+    }
+    applyManualSort();
+  }
+
+  function applyManualSort() {
+    state.filteredData = getCurrentlySortedRows();
+    state.currentPage = 1;
+    state.selectedKey = '';
+    resetDetail();
+    updateSortControls();
+    renderTable();
+  }
+
+  function resetColumnSort() {
+    state.sorting = { key: '', direction: 'desc', mode: 'default' };
+    state.filteredData = [...state.defaultFilteredData];
+    state.currentPage = 1;
+    state.selectedKey = '';
+    resetDetail();
+    updateSortControls();
+    renderTable();
+  }
+
+  function updateSortControls() {
+    const key = state.sorting.key;
+    const direction = state.sorting.direction;
+    const selectedCondition = document.getElementById('conditionFilter').value;
+    const conditionLabel = document.getElementById('selectedConditionLabel');
+    if (conditionLabel) {
+      conditionLabel.textContent = 'Kondisi: ' + (selectedCondition || 'SEMUA KONDISI');
     }
 
-    // Dropdown Penyulang Dinamis
-    function renderPenyulangDropdown(selectedVal = "") {
-      const sel = document.getElementById("penyulang");
-      const current = selectedVal || sel.value;
-      const items = [...penyulangList];
-      if (current && !items.includes(current)) {
-        items.unshift(current);
-      }
-      sel.innerHTML = `<option value="">-- Pilih Penyulang --</option>` +
-        items.map(p => `<option value="${escapeAttr(p)}">${esc(p)}</option>`).join("");
-      if (current) sel.value = current;
-    }
-
-    // Status Jaringan & Antrean Offline
-    function updateNetworkBadge() {
-      const badge = document.getElementById("netStatusBadge");
-      const online = navigator.onLine;
-      badge.textContent = online ? "● ONLINE" : "● OFFLINE";
-      badge.className = `net-pill ${online ? "net-online" : "net-offline"}`;
-    }
-
-    window.addEventListener("online", () => {
-      updateNetworkBadge();
-      if (offlineQueue.length > 0) {
-        showToast(`Jaringan kembali ONLINE! Ada ${offlineQueue.length} laporan di antrean offline yang siap dikirim.`, "ok", 6000);
-      } else {
-        showToast("Koneksi jaringan kembali ONLINE.", "ok", 3000);
-      }
+    document.querySelectorAll('.sort-header[data-sort-key]').forEach(button => {
+      const active = button.dataset.sortKey === key;
+      const indicator = button.querySelector('.sort-indicator');
+      button.classList.toggle('is-active', active);
+      if (indicator) indicator.textContent = active ? (direction === 'asc' ? '↑' : '↓') : '↕';
+      const header = button.closest('th');
+      if (header) header.setAttribute('aria-sort', active ? (direction === 'asc' ? 'ascending' : 'descending') : 'none');
     });
 
-    window.addEventListener("offline", () => {
-      updateNetworkBadge();
-      showToast("Perangkat sedang OFFLINE. Gunakan Simpan Offline agar progres tersimpan aman.", "warn", 5500);
-    });
+    const mobileSelect = document.getElementById('mobileSortSelect');
+    if (mobileSelect) mobileSelect.value = key || '';
 
-    function loadOfflineQueue() {
-      try {
-        const raw = localStorage.getItem(STORAGE_OFFLINE_QUEUE);
-        offlineQueue = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(offlineQueue)) offlineQueue = [];
-      } catch (e) {
-        offlineQueue = [];
-      }
-      renderOfflineQueue();
+    const directionButton = document.getElementById('mobileSortDirection');
+    if (directionButton) {
+      directionButton.disabled = !key;
+      directionButton.textContent = direction === 'asc' ? '↑' : '↓';
+      directionButton.title = state.sorting.mode === 'asc'
+        ? 'Ascending. Tekan untuk descending.'
+        : 'Descending. Tekan lagi untuk kembali ke urutan default.';
+      directionButton.setAttribute('aria-label', state.sorting.mode === 'asc'
+        ? 'Sedang ascending. Tekan untuk descending.'
+        : 'Sedang descending. Tekan lagi untuk kembali ke urutan default.');
     }
-
-    function persistOfflineQueue() {
-      try {
-        localStorage.setItem(STORAGE_OFFLINE_QUEUE, JSON.stringify(offlineQueue));
-      } catch (e) {
-        showToast("Penyimpanan lokal penuh; kurangi jumlah atau ukuran foto.", "danger", 6000);
-      }
-      renderOfflineQueue();
-    }
-
-    function validatePayloadForSend(payload) {
-      if (!payload.kodeGardu || !payload.tanggal || !payload.jamPengukuran || !payload.lokasiDesa || !payload.penyulang || !payload.petugas) {
-        return "Data identitas belum lengkap (Kode Gardu, Tanggal, Jam, Lokasi Desa, Penyulang, dan Petugas wajib diisi).";
-      }
-      const missingPhotos = validateMeggerPhotos(payload);
-      if (missingPhotos.length > 0) {
-        return `Foto pengukuran belum lengkap pada: ${missingPhotos.slice(0, 3).join(", ")}${missingPhotos.length > 3 ? ` (+${missingPhotos.length - 3} lainnya)` : ""}.`;
-      }
-      return "";
-    }
-
-    function renderOfflineQueue() {
-      document.getElementById("queueCountLabel").textContent = offlineQueue.length;
-      const listEl = document.getElementById("offlineQueueList");
-      if (!offlineQueue.length) {
-        listEl.innerHTML = `<div style="font-size:0.82rem; color:#78350f;">Belum ada laporan dalam antrean offline.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = offlineQueue.map((item, idx) => {
-        const errHint = validatePayloadForSend(item.payload || {});
-        const badgeHtml = errHint
-          ? `<span class="badge badge-kontak">Belum Lengkap</span>`
-          : `<span class="badge badge-aman">Siap Kirim</span>`;
-        return `
-          <div class="queue-item">
-            <div style="font-size:0.84rem;">
-              <strong>${esc(item.payload?.id || "Tanpa ID")}</strong> • Gardu: <strong>${esc(item.payload?.kodeGardu || "-")}</strong> (${esc(item.payload?.lokasiDesa || "-")}) ${badgeHtml}<br/>
-              <span style="font-size:0.76rem; color:#78350f;">Disimpan offline: ${esc(item.savedAt || "-")} • Penyulang: ${esc(item.payload?.penyulang || "-")}</span>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn-outline btn-sm btn-q-load" data-idx="${idx}">Muat ke Form</button>
-              <button type="button" class="btn-accent btn-sm btn-q-send" data-idx="${idx}">Kirim</button>
-              <button type="button" class="btn-danger-soft btn-sm btn-q-del" data-idx="${idx}">Hapus</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      listEl.querySelectorAll(".btn-q-load").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const entry = offlineQueue[Number(btn.dataset.idx)];
-          if (entry && entry.payload) {
-            applyPayloadToInputForm(entry.payload);
-            showToast(`Progres ${entry.payload.id} dimuat ke form untuk dilanjutkan.`, "info");
-          }
-        });
-      });
-
-      listEl.querySelectorAll(".btn-q-send").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          await sendSingleQueueItem(Number(btn.dataset.idx));
-        });
-      });
-
-      listEl.querySelectorAll(".btn-q-del").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const i = Number(btn.dataset.idx);
-          const id = offlineQueue[i]?.payload?.id || "";
-          if (!confirm(`Hapus ${id} dari antrean offline?`)) return;
-          offlineQueue.splice(i, 1);
-          persistOfflineQueue();
-          showToast(`Item ${id} dihapus dari antrean offline.`, "info");
-        });
-      });
-    }
-
-    function saveCurrentProgressToOfflineQueue() {
-      const payload = collectInputPayload();
-      const nowStr = new Date().toLocaleString("id-ID");
-      const existingIdx = offlineQueue.findIndex(x => x.payload && x.payload.id === payload.id);
-      const entry = { savedAt: nowStr, payload };
-      if (existingIdx !== -1) {
-        offlineQueue[existingIdx] = entry;
-      } else {
-        offlineQueue.unshift(entry);
-      }
-      persistOfflineQueue();
-      saveInputDraft();
-      showToast(`Progres ${payload.id} tersimpan ke Antrean Offline (${nowStr}).`, "ok");
-    }
-
-    async function sendSingleQueueItem(idx) {
-      const entry = offlineQueue[idx];
-      if (!entry || !entry.payload) return false;
-
-      const validationErr = validatePayloadForSend(entry.payload);
-      if (validationErr) {
-        showToast(`Gagal kirim ${entry.payload.id}: ${validationErr} Klik "Muat ke Form" untuk melengkapi.`, "danger", 6500);
-        return false;
-      }
-
-      const url = getScriptUrl();
-      if (!url) {
-        showToast("URL Web App Apps Script belum ditanamkan di kode.", "danger", 6000);
-        return false;
-      }
-      if (!navigator.onLine) {
-        showToast(`Gagal kirim ${entry.payload.id}: Perangkat masih OFFLINE.`, "warn", 5500);
-        return false;
-      }
-
-      try {
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "saveMeasurement", payload: entry.payload })
-        });
-        offlineQueue.splice(idx, 1);
-        persistOfflineQueue();
-        showToast(`Laporan ${entry.payload.id} berhasil dikirim ke Spreadsheet.`, "ok");
-        return true;
-      } catch (err) {
-        showToast(`Gagal kirim ${entry.payload.id}: ${err.message}`, "danger", 6000);
-        return false;
-      }
-    }
-
-    document.getElementById("btnSaveOfflineProgress").addEventListener("click", saveCurrentProgressToOfflineQueue);
-    document.getElementById("btnSaveOfflineSticky").addEventListener("click", saveCurrentProgressToOfflineQueue);
-
-    document.getElementById("btnSyncOfflineQueue").addEventListener("click", async () => {
-      if (!offlineQueue.length) {
-        showToast("Tidak ada laporan dalam antrean offline.", "info");
-        return;
-      }
-      if (!navigator.onLine) {
-        showToast("Gagal mengirim antrean: Perangkat masih OFFLINE.", "warn", 5500);
-        return;
-      }
-      const url = getScriptUrl();
-      if (!url) {
-        showToast("URL Web App Apps Script belum ditanamkan.", "danger", 6000);
-        return;
-      }
-
-      let sent = 0;
-      let skippedIncomplete = 0;
-      const snapshot = [...offlineQueue];
-
-      for (const item of snapshot) {
-        const errMsg = validatePayloadForSend(item.payload || {});
-        if (errMsg) {
-          skippedIncomplete++;
-          showToast(`Gagal kirim ${item.payload?.id || "laporan"}: ${errMsg}`, "danger", 6500);
-          continue;
-        }
-        try {
-          await fetch(url, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "saveMeasurement", payload: item.payload })
-          });
-          const remIdx = offlineQueue.findIndex(q => q.payload?.id === item.payload?.id && q.savedAt === item.savedAt);
-          if (remIdx !== -1) offlineQueue.splice(remIdx, 1);
-          sent++;
-        } catch (err) {
-          showToast(`Gagal kirim ${item.payload?.id || ""}: ${err.message}`, "danger", 6000);
-          break;
-        }
-      }
-      persistOfflineQueue();
-      if (sent > 0 && skippedIncomplete === 0) {
-        showToast(`Semua (${sent}) laporan antrean offline berhasil terkirim!`, "ok");
-      } else if (sent > 0 && skippedIncomplete > 0) {
-        showToast(`${sent} terkirim, ${skippedIncomplete} tertahan karena data/foto belum lengkap.`, "warn", 6000);
-      }
-    });
-
-    // Format ID: MEG-{KODEGARDU}-{KAPASITAS}{DDMMYYYY}
-    function sanitizeIdPart(str) {
-      return String(str || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
-    }
-
-    function formatDDMMYYYY(isoDate) {
-      if (!isoDate) return "";
-      const parts = isoDate.split("-");
-      if (parts.length !== 3) return sanitizeIdPart(isoDate);
-      return `${parts[2]}${parts[1]}${parts[0]}`;
-    }
-
-    function buildReportId(kodeGardu, kapasitasKva, isoDate) {
-      const g = sanitizeIdPart(kodeGardu) || "GS000";
-      const k = sanitizeIdPart(kapasitasKva) || "0KVA";
-      const d = formatDDMMYYYY(isoDate) || "00000000";
-      return `MEG-${g}-${k}${d}`;
-    }
-
-    function refreshIdPreview() {
-      const id = buildReportId(
-        document.getElementById("kodeGardu").value,
-        document.getElementById("kapasitasKva").value,
-        document.getElementById("tanggal").value
-      );
-      document.getElementById("idLaporanPreview").value = id;
-      return id;
-    }
-
-    document.querySelectorAll(".id-trigger").forEach(el => {
-      el.addEventListener("input", () => {
-        refreshIdPreview();
-        saveInputDraft();
-      });
-    });
-
-    // Navigasi 3 Halaman
-    const pageInput = document.getElementById("pageInput");
-    const pageTindak = document.getElementById("pageTindak");
-    const pageDashboard = document.getElementById("pageDashboard");
-    const inputStickyBar = document.getElementById("inputStickyBar");
-
-    const tabInputBtn = document.getElementById("tabInputBtn");
-    const tabTindakBtn = document.getElementById("tabTindakBtn");
-    const tabDashBtn = document.getElementById("tabDashBtn");
-
-    function switchPage(pageName, preselectId = "") {
-      pageInput.classList.toggle("hidden", pageName !== "input");
-      pageTindak.classList.toggle("hidden", pageName !== "tindak");
-      pageDashboard.classList.toggle("hidden", pageName !== "dashboard");
-      inputStickyBar.classList.toggle("hidden", pageName !== "input");
-
-      tabInputBtn.classList.toggle("active-tab", pageName === "input");
-      tabTindakBtn.classList.toggle("active-tab", pageName === "tindak");
-      tabDashBtn.classList.toggle("active-tab", pageName === "dashboard");
-
-      if (pageName === "tindak") {
-        loadReportDropdown(preselectId);
-      } else if (pageName === "dashboard" && dashUnlocked) {
-        loadDashboardData();
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    tabInputBtn.addEventListener("click", () => switchPage("input"));
-    tabTindakBtn.addEventListener("click", () => switchPage("tindak"));
-    tabDashBtn.addEventListener("click", () => switchPage("dashboard"));
-
-    function showBanner(el, msg, type = "ok") {
-      el.textContent = msg;
-      el.className = `status-banner show alert-${type}`;
-    }
-
-    function hideBanner(el) {
-      el.className = "status-banner";
-    }
-
-    function setDefaultDateTime() {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const dd = String(now.getDate()).padStart(2, "0");
-      document.getElementById("tanggal").value = `${yyyy}-${mm}-${dd}`;
-      document.getElementById("jamPengukuran").value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      refreshIdPreview();
-    }
-
-    function compressImage(file, maxDim = 1024, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              if (width > height) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function renderPhotoGrid(container, arr, onRemove) {
-      container.innerHTML = "";
-      (arr || []).forEach((p, idx) => {
-        const card = document.createElement("div");
-        card.className = "photo-card";
-        card.innerHTML = `
-          <img src="${p.dataUrl}" alt="${escapeAttr(p.name)}" />
-          <div class="photo-caption">${esc(p.name)}</div>
-          <button type="button" class="photo-rm">✕</button>
-        `;
-        card.querySelector(".photo-rm").addEventListener("click", () => onRemove(idx));
-        container.appendChild(card);
-      });
-    }
-
-    // 2 Tombol Terpisah Foto Nameplate (Kamera & Galeri)
-    const nameplateCameraInput = document.getElementById("nameplateCameraInput");
-    const nameplateGalleryInput = document.getElementById("nameplateGalleryInput");
-
-    document.getElementById("btnNameplateCamera").addEventListener("click", () => nameplateCameraInput.click());
-    document.getElementById("btnNameplateGallery").addEventListener("click", () => nameplateGalleryInput.click());
-
-    async function handleNameplateFiles(e) {
-      const files = Array.from(e.target.files || []);
-      for (const f of files) {
-        nameplatePhotos.push({ name: f.name, dataUrl: await compressImage(f) });
-      }
-      const redraw = () => renderPhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, idx => {
-        nameplatePhotos.splice(idx, 1);
-        redraw();
-        saveInputDraft();
-      });
-      redraw();
-      e.target.value = "";
-      saveInputDraft();
-    }
-
-    nameplateCameraInput.addEventListener("change", handleNameplateFiles);
-    nameplateGalleryInput.addEventListener("change", handleNameplateFiles);
-
-    document.getElementById("tlInstalledPhotoInput").addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      for (const f of files) {
-        tlInstalledPhotos.push({ name: f.name, dataUrl: await compressImage(f) });
-      }
-      const redraw = () => renderPhotoGrid(document.getElementById("tlInstalledPreviewGrid"), tlInstalledPhotos, idx => {
-        tlInstalledPhotos.splice(idx, 1);
-        redraw();
-      });
-      redraw();
-      e.target.value = "";
-    });
-
-    // Warna Tema Berbeda per Kategori Pengukuran Megger & Tombol Kamera Besar
-    function renderDynamicMeggerChecklist() {
-      const container = document.getElementById("dynamicMeggerContainer");
-      if (!checklistItems.length) {
-        container.innerHTML = `<div class="alert-box alert-warn">Belum ada item aktif di sheet Daftar_Ukur_Megger.</div>`;
-        return;
-      }
-
-      const grouped = new Map();
-      checklistItems.forEach(item => {
-        const cat = item.category || "Lainnya";
-        if (!grouped.has(cat)) grouped.set(cat, []);
-        grouped.get(cat).push(item);
-      });
-
-      container.innerHTML = "";
-      let catIdx = 0;
-      grouped.forEach((items, category) => {
-        const themeClass = `cat-theme-${catIdx % 6}`;
-        catIdx++;
-
-        const box = document.createElement("div");
-        box.className = `cat-box ${themeClass}`;
-        box.innerHTML = `
-          <div class="cat-header">
-            <span>${esc(category)}</span>
-            <span class="cat-badge">${items.length} Titik Ukur</span>
-          </div>
-        `;
-
-        items.forEach(item => {
-          const val = meggerValues[item.id] !== undefined ? meggerValues[item.id] : "";
-          const pList = Array.isArray(meggerItemPhotos[item.id]) ? meggerItemPhotos[item.id] : [];
-          const reqLabel = item.requirePhoto ? "Wajib Foto" : "Opsional Foto";
-
-          const card = document.createElement("div");
-          card.className = "megger-item-card";
-          card.innerHTML = `
-            <div class="megger-item-head">
-              <div>
-                <div class="megger-item-title">${esc(item.label)} (${esc(item.unit || "GΩ")})</div>
-                <div class="megger-item-meta">${esc(category)} • ${reqLabel} • Foto terlampir: <strong class="p-count">${pList.length}</strong></div>
-              </div>
-              <button type="button" class="btn-ukur-item">📷 Ukur ${esc(item.label)}</button>
-            </div>
-            <div class="megger-item-controls">
-              <input type="file" accept="image/*" capture="environment" multiple class="hidden item-file" />
-              <div class="field">
-                <label>Nilai Hasil Ukur (${esc(item.unit || "GΩ")})</label>
-                <input type="number" step="any" class="item-val" value="${escapeAttr(val)}" placeholder="Ketik nilai ${esc(item.unit || "GΩ")} setelah foto..." />
-              </div>
-            </div>
-            <div class="photo-grid item-grid"></div>
-          `;
-
-          const fileInp = card.querySelector(".item-file");
-          const valInp = card.querySelector(".item-val");
-          const btnUkur = card.querySelector(".btn-ukur-item");
-          const gridEl = card.querySelector(".item-grid");
-          const countEl = card.querySelector(".p-count");
-
-          const refreshPhotos = () => {
-            const arr = meggerItemPhotos[item.id] || [];
-            countEl.textContent = arr.length;
-            renderPhotoGrid(gridEl, arr, idx => {
-              meggerItemPhotos[item.id].splice(idx, 1);
-              refreshPhotos();
-              saveInputDraft();
-            });
-          };
-
-          btnUkur.addEventListener("click", () => fileInp.click());
-          fileInp.addEventListener("change", async (e) => {
-            const files = Array.from(e.target.files || []);
-            if (!files.length) return;
-            if (!meggerItemPhotos[item.id]) meggerItemPhotos[item.id] = [];
-            for (const f of files) {
-              meggerItemPhotos[item.id].push({ name: f.name, dataUrl: await compressImage(f) });
-            }
-            fileInp.value = "";
-            refreshPhotos();
-            saveInputDraft();
-            valInp.focus();
-          });
-
-          valInp.addEventListener("input", () => {
-            meggerValues[item.id] = valInp.value;
-            runMeggerAssistant();
-            saveInputDraft();
-          });
-
-          refreshPhotos();
-          box.appendChild(card);
-        });
-
-        container.appendChild(box);
-      });
-
-      runMeggerAssistant();
-    }
-
-    async function fetchMasterData(showToastMsg = false) {
-      const url = getScriptUrl();
-      if (!url) {
-        if (showToastMsg) showToast("URL Apps Script belum ditanamkan, memakai daftar lokal.", "warn");
-        return;
-      }
-      if (!navigator.onLine) {
-        if (showToastMsg) showToast("Sedang offline; memakai daftar master tersimpan lokal.", "warn");
-        return;
-      }
-      try {
-        const res = await fetch(`${url}?action=getMasterData`);
-        const json = await res.json();
-        if (json.ok) {
-          if (Array.isArray(json.items) && json.items.length > 0) {
-            checklistItems = json.items;
-            localStorage.setItem(STORAGE_CHECKLIST, JSON.stringify(checklistItems));
-            renderDynamicMeggerChecklist();
-          }
-          if (Array.isArray(json.penyulang) && json.penyulang.length > 0) {
-            penyulangList = json.penyulang;
-            localStorage.setItem(STORAGE_PENYULANG, JSON.stringify(penyulangList));
-            renderPenyulangDropdown();
-          }
-          if (showToastMsg) showToast("Daftar Ukur & Daftar Penyulang berhasil dimuat dari Spreadsheet.", "ok");
-        }
-      } catch (e) {
-        if (showToastMsg) showToast("Gagal memuat master data dari Spreadsheet.", "warn");
-      }
-    }
-
-    document.getElementById("btnReloadMasterData").addEventListener("click", () => fetchMasterData(true));
-
-    function runMeggerAssistant() {
-      const low = [];
-      checklistItems.forEach(item => {
-        const num = parseFloat(meggerValues[item.id]);
-        if (!isNaN(num) && num < 1) {
-          low.push(`${item.category} — ${item.label}: <strong>${num} ${escapeHtml(item.unit || "GΩ")}</strong>`);
-        }
-      });
-      const box = document.getElementById("meggerAssistBox");
-      if (low.length > 0) {
-        box.className = "alert-box alert-danger";
-        box.innerHTML = `<strong>Nilai Megger Rendah (&lt; 1 GΩ):</strong><br/>• ${low.join("<br/>• ")}`;
-      } else {
-        box.className = "alert-box alert-ok";
-        box.innerHTML = `<strong>Evaluasi Awal Megger:</strong> Belum ada nilai megger di bawah 1 GΩ pada input saat ini.`;
-      }
-    }
-
-    // Kronologis Halaman 1 (Petugas)
-    const chronoContainer = document.getElementById("chronoContainer");
-    function addChronoRow(jam = "", uraian = "") {
-      const div = document.createElement("div");
-      div.className = "chrono-item";
-      const now = new Date();
-      const jamDefault = jam || `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      div.innerHTML = `
-        <div class="field"><label>Jam</label><input type="time" class="c-jam" value="${jamDefault}" /></div>
-        <div class="field"><label>Uraian Kronologis</label><input type="text" class="c-uraian" value="${escapeAttr(uraian)}" placeholder="Uraian kejadian / pengukuran..." /></div>
-        <div><button type="button" class="btn-danger-soft btn-sm btn-rm-c" style="width: 100%;">Hapus</button></div>
-      `;
-      div.querySelector(".btn-rm-c").addEventListener("click", () => {
-        if (chronoContainer.children.length <= 1) return;
-        div.remove();
-        saveInputDraft();
-      });
-      div.querySelectorAll("input").forEach(i => i.addEventListener("input", saveInputDraft));
-      chronoContainer.appendChild(div);
-    }
-
-    document.getElementById("addChronoBtn").addEventListener("click", () => {
-      addChronoRow();
-      saveInputDraft();
-    });
-
-    function getChronology() {
-      return Array.from(chronoContainer.querySelectorAll(".chrono-item"))
-        .map(r => ({ jam: r.querySelector(".c-jam").value || "", uraian: r.querySelector(".c-uraian").value.trim() }))
-        .filter(x => x.jam || x.uraian)
-        .sort((a, b) => a.jam.localeCompare(b.jam));
-    }
-
-    function setChronology(list) {
-      chronoContainer.innerHTML = "";
-      if (!list || !list.length) {
-        addChronoRow("08:30", "Persiapan alat megger & foto nameplate trafo.");
-        return;
-      }
-      list.forEach(item => addChronoRow(item.jam, item.uraian));
-    }
-
-    function collectInputPayload() {
-      const v = id => document.getElementById(id).value.trim();
-      const id = refreshIdPreview();
-      const meggerResults = checklistItems.map(item => ({
-        id: item.id,
-        category: item.category,
-        label: item.label,
-        unit: item.unit || "GΩ",
-        value: meggerValues[item.id] !== undefined ? String(meggerValues[item.id]).trim() : "",
-        requirePhoto: !!item.requirePhoto,
-        photos: Array.isArray(meggerItemPhotos[item.id]) ? meggerItemPhotos[item.id] : []
-      }));
-
-      return {
-        id,
-        timestamp: new Date().toISOString(),
-        unit: "ULP GUNUNGSITOLI",
-        kodeGardu: v("kodeGardu"),
-        tanggal: v("tanggal"),
-        jamPengukuran: v("jamPengukuran"),
-        lokasiDesa: v("lokasiDesa"),
-        penyulang: v("penyulang"),
-        petugas: v("petugas"),
-        kapasitasKva: v("kapasitasKva"),
-        merk: v("merk"),
-        nomorSerial: v("nomorSerial"),
-        tahunPembuatan: v("tahunPembuatan"),
-        fotoNameplate: nameplatePhotos,
-        teganganUjiVolt: v("teganganUjiVolt") || "5000",
-        meggerResults,
-        hasilDeteksi: v("hasilDeteksi"),
-        catatan: v("catatan"),
-        kronologis: getChronology(),
-        tindakLanjut: {
-          status: "Belum Ditindaklanjuti",
-          jenis: "",
-          bebanSebelumnya: {},
-          fotoSetelahPasang: []
-        },
-        ttd: {
-          pelaksana: v("petugas")
-        }
-      };
-    }
-
-    function applyPayloadToInputForm(d) {
-      const setV = (id, val) => {
-        const el = document.getElementById(id);
-        if (el && val !== undefined && val !== null) el.value = val;
-      };
-      setV("kodeGardu", d.kodeGardu);
-      setV("tanggal", d.tanggal);
-      setV("jamPengukuran", d.jamPengukuran);
-      setV("lokasiDesa", d.lokasiDesa);
-      renderPenyulangDropdown(d.penyulang || "");
-      setV("petugas", d.petugas);
-      setV("kapasitasKva", d.kapasitasKva);
-      setV("merk", d.merk);
-      setV("nomorSerial", d.nomorSerial);
-      setV("tahunPembuatan", d.tahunPembuatan);
-      setV("teganganUjiVolt", d.teganganUjiVolt || "5000");
-      setV("hasilDeteksi", d.hasilDeteksi || "Tidak kontak");
-      setV("catatan", d.catatan);
-
-      nameplatePhotos = Array.isArray(d.fotoNameplate) ? d.fotoNameplate : [];
-      const redrawNp = () => renderPhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, idx => {
-        nameplatePhotos.splice(idx, 1);
-        redrawNp();
-        saveInputDraft();
-      });
-      redrawNp();
-
-      meggerValues = {};
-      meggerItemPhotos = {};
-      (d.meggerResults || []).forEach(it => {
-        meggerValues[it.id] = it.value || "";
-        meggerItemPhotos[it.id] = Array.isArray(it.photos) ? it.photos : [];
-      });
-      renderDynamicMeggerChecklist();
-      setChronology(d.kronologis || []);
-      refreshIdPreview();
-      saveInputDraft();
-    }
-
-    function validateMeggerPhotos(payload) {
-      const missing = [];
-      (payload.meggerResults || []).forEach(item => {
-        const hasVal = item.value !== "";
-        const count = (item.photos || []).length;
-        if ((hasVal || item.requirePhoto) && count === 0) {
-          missing.push(`${item.category} — ${item.label}`);
-        }
-      });
-      return missing;
-    }
-
-    function saveInputDraft() {
-      try {
-        localStorage.setItem(STORAGE_INPUT_DRAFT, JSON.stringify(collectInputPayload()));
-      } catch (e) {}
-    }
-
-    function loadInputDraft() {
-      const savedCl = localStorage.getItem(STORAGE_CHECKLIST);
-      if (savedCl) {
-        try {
-          const arr = JSON.parse(savedCl);
-          if (Array.isArray(arr) && arr.length) checklistItems = arr;
-        } catch (e) {}
-      }
-
-      const savedPyl = localStorage.getItem(STORAGE_PENYULANG);
-      if (savedPyl) {
-        try {
-          const arrP = JSON.parse(savedPyl);
-          if (Array.isArray(arrP) && arrP.length) penyulangList = arrP;
-        } catch (e) {}
-      }
-      renderPenyulangDropdown();
-
-      const raw = localStorage.getItem(STORAGE_INPUT_DRAFT);
-      if (!raw) {
-        setDefaultDateTime();
-        setChronology([]);
-        renderDynamicMeggerChecklist();
-        return;
-      }
-
-      try {
-        applyPayloadToInputForm(JSON.parse(raw));
-      } catch (e) {
-        setDefaultDateTime();
-        setChronology([]);
-        renderDynamicMeggerChecklist();
-      }
-    }
-
-    document.getElementById("inputForm").addEventListener("input", saveInputDraft);
-    document.getElementById("inputForm").addEventListener("change", saveInputDraft);
-
-    document.getElementById("btnResetInputForm").addEventListener("click", () => {
-      if (!confirm("Reset form input untuk laporan pengukuran baru?")) return;
-      localStorage.removeItem(STORAGE_INPUT_DRAFT);
-      document.getElementById("inputForm").reset();
-      document.getElementById("teganganUjiVolt").value = "5000";
-      renderPenyulangDropdown("");
-      meggerValues = {};
-      meggerItemPhotos = {};
-      nameplatePhotos = [];
-      renderPhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, () => {});
-      setDefaultDateTime();
-      setChronology([]);
-      renderDynamicMeggerChecklist();
-      document.getElementById("shareSummaryCard").classList.add("hidden");
-      hideBanner(document.getElementById("inputStatus"));
-      showToast("Form berhasil direset untuk laporan baru.", "info");
-    });
-
-    document.getElementById("btnSaveAndShare").addEventListener("click", async () => {
-      const statusEl = document.getElementById("inputStatus");
-      const payload = collectInputPayload();
-
-      const errValidation = validatePayloadForSend(payload);
-      if (errValidation) {
-        showToast(errValidation, "danger", 6000);
-        showBanner(statusEl, errValidation, "danger");
-        return;
-      }
-
-      if (!navigator.onLine) {
-        offlineQueue.unshift({ savedAt: new Date().toLocaleString("id-ID"), payload });
-        persistOfflineQueue();
-        showToast(`Sedang OFFLINE. Laporan ${payload.id} disimpan ke Antrean Offline.`, "warn", 6000);
-        return;
-      }
-
-      const url = getScriptUrl();
-      if (!url) {
-        showToast("URL Web App Apps Script belum ditanamkan di kode.", "warn", 6000);
-      } else {
-        try {
-          showBanner(statusEl, `Menyimpan laporan ${payload.id} ke Spreadsheet...`, "warn");
-          await fetch(url, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "saveMeasurement", payload })
-          });
-          showBanner(statusEl, `Laporan ${payload.id} berhasil dikirim ke Spreadsheet.`, "ok");
-          showToast(`Laporan ${payload.id} berhasil disimpan ke Spreadsheet!`, "ok");
-        } catch (err) {
-          offlineQueue.unshift({ savedAt: new Date().toLocaleString("id-ID"), payload });
-          persistOfflineQueue();
-          showToast(`Gagal kirim online (${err.message}). Laporan ${payload.id} dimasukkan ke Antrean Offline.`, "danger", 6500);
-          return;
-        }
-      }
-
-      const meggerLines = (payload.meggerResults || [])
-        .map(it => `- ${it.category} | ${it.label}: ${it.value || "-"} ${it.unit || "GΩ"} (${(it.photos || []).length} foto)`)
-        .join("\n");
-
-      const summary = [
-        `*LAPORAN PENGUKURAN MEGGER — ULP GUNUNGSITOLI*`,
-        `ID Laporan: *${payload.id}*`,
-        `Kode Gardu: ${payload.kodeGardu} (${payload.lokasiDesa})`,
-        `Tanggal / Jam: ${payload.tanggal} ${payload.jamPengukuran}`,
-        `Penyulang: ${payload.penyulang}`,
-        `Trafo: ${payload.kapasitasKva || "-"} kVA | ${payload.merk || "-"} | SN: ${payload.nomorSerial || "-"}`,
-        `Tegangan Uji: ${payload.teganganUjiVolt || "5000"} V`,
-        `Hasil Deteksi: *${payload.hasilDeteksi}*`,
-        `Petugas: ${payload.petugas}`,
-        `Rincian Megger:\n${meggerLines}`,
-        `Catatan: ${payload.catatan || "-"}`
-      ].join("\n");
-
-      document.getElementById("shareSummaryText").textContent = summary;
-      const shareCard = document.getElementById("shareSummaryCard");
-      shareCard.classList.remove("hidden");
-      shareCard.dataset.lastId = payload.id;
-      shareCard.scrollIntoView({ behavior: "smooth" });
-    });
-
-    document.getElementById("btnCopyShare").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(document.getElementById("shareSummaryText").textContent);
-        showToast("Ringkasan laporan berhasil disalin ke clipboard.", "ok");
-      } catch (e) {
-        showToast("Gagal menyalin otomatis.", "warn");
-      }
-    });
-
-    document.getElementById("btnGoToTindakFromShare").addEventListener("click", () => {
-      const id = document.getElementById("shareSummaryCard").dataset.lastId || "";
-      switchPage("tindak", id);
-    });
-
-    // ==================== HALAMAN 2: TINDAK LANJUT (TEAM LEADER) ====================
-    const selectReportId = document.getElementById("selectReportId");
-    const tlLoadBanner = document.getElementById("tlLoadBanner");
-    const tindakForm = document.getElementById("tindakForm");
-    const tlChronoContainer = document.getElementById("tlChronoContainer");
-
-    function addTlChronoRow(jam = "", uraian = "") {
-      const div = document.createElement("div");
-      div.className = "chrono-item";
-      const now = new Date();
-      const jamDefault = jam || `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      div.innerHTML = `
-        <div class="field"><label>Jam</label><input type="time" class="tl-c-jam" value="${jamDefault}" /></div>
-        <div class="field"><label>Uraian Kronologis</label><input type="text" class="tl-c-uraian" value="${escapeAttr(uraian)}" placeholder="Perbaiki / tambah uraian kronologis..." /></div>
-        <div><button type="button" class="btn-danger-soft btn-sm btn-tl-rm-c" style="width: 100%;">Hapus</button></div>
-      `;
-      div.querySelector(".btn-tl-rm-c").addEventListener("click", () => {
-        div.remove();
-      });
-      tlChronoContainer.appendChild(div);
-    }
-
-    document.getElementById("tlAddChronoBtn").addEventListener("click", () => {
-      addTlChronoRow();
-    });
-
-    function setTlChronology(list) {
-      tlChronoContainer.innerHTML = "";
-      if (!Array.isArray(list) || !list.length) {
-        addTlChronoRow();
-        return;
-      }
-      list.forEach(item => addTlChronoRow(item.jam || "", item.uraian || ""));
-    }
-
-    function getTlChronology() {
-      return Array.from(tlChronoContainer.querySelectorAll(".chrono-item"))
-        .map(r => ({
-          jam: r.querySelector(".tl-c-jam").value || "",
-          uraian: r.querySelector(".tl-c-uraian").value.trim()
-        }))
-        .filter(x => x.jam || x.uraian)
-        .sort((a, b) => a.jam.localeCompare(b.jam));
-    }
-
-    async function loadReportDropdown(preselectId = "") {
-      const url = getScriptUrl();
-      if (!url) {
-        showBanner(tlLoadBanner, "URL Web App Apps Script belum ditanamkan.", "warn");
-        return;
-      }
-      try {
-        showBanner(tlLoadBanner, "Mengambil daftar ID Laporan dari Spreadsheet...", "warn");
-        const res = await fetch(`${url}?action=listReportOptions`);
-        const json = await res.json();
-        if (!json.ok) {
-          showBanner(tlLoadBanner, json.message || "Gagal memuat daftar ID.", "danger");
-          return;
-        }
-        reportOptions = Array.isArray(json.options) ? json.options : [];
-        selectReportId.innerHTML = `<option value="">-- Pilih ID Laporan (${reportOptions.length} tersedia) --</option>` +
-          reportOptions.map(opt => {
-            const label = `${opt.id} • ${opt.kodeGardu || "-"} (${opt.lokasiDesa || "-"}) • ${opt.hasilDeteksi || "-"} • TL: ${opt.statusTindakLanjut || "Belum"}`;
-            return `<option value="${escapeAttr(opt.id)}">${esc(label)}</option>`;
-          }).join("");
-
-        hideBanner(tlLoadBanner);
-        if (preselectId) {
-          selectReportId.value = preselectId;
-          await loadSelectedReportDetail(preselectId);
-        }
-      } catch (err) {
-        showBanner(tlLoadBanner, "Error memuat daftar ID: " + err.message, "danger");
-      }
-    }
-
-    document.getElementById("btnRefreshIdList").addEventListener("click", () => {
-      loadReportDropdown(selectReportId.value);
-    });
-
-    selectReportId.addEventListener("change", () => {
-      if (selectReportId.value) {
-        loadSelectedReportDetail(selectReportId.value);
-      } else {
-        loadedTlRecord = null;
-        tindakForm.classList.add("hidden");
-        document.getElementById("selectedReportInfo").classList.add("hidden");
-        document.getElementById("tlDocSection").classList.add("hidden");
-      }
-    });
-
-    async function loadSelectedReportDetail(reportId) {
-      const url = getScriptUrl();
-      if (!url || !reportId) return;
-      try {
-        showBanner(tlLoadBanner, `Memuat data laporan ${reportId}...`, "warn");
-        const res = await fetch(`${url}?action=getReportById&id=${encodeURIComponent(reportId)}`);
-        const json = await res.json();
-        if (!json.ok || !json.record) {
-          showBanner(tlLoadBanner, json.message || "Data laporan tidak ditemukan.", "danger");
-          return;
-        }
-        hideBanner(tlLoadBanner);
-        bindRecordToTindakForm(json.record);
-      } catch (err) {
-        showBanner(tlLoadBanner, "Gagal memuat detail laporan: " + err.message, "danger");
-      }
-    }
-
-    function bindRecordToTindakForm(rec) {
-      loadedTlRecord = rec;
-      const infoEl = document.getElementById("selectedReportInfo");
-      infoEl.className = "alert-box alert-info";
-      infoEl.innerHTML = `
-        <strong>ID: ${esc(rec.id)}</strong> • Gardu: <strong>${esc(rec.kodeGardu || "-")}</strong> (${esc(rec.lokasiDesa || "-")}) • Penyulang: ${esc(rec.penyulang || "-")}<br/>
-        Tanggal/Jam: ${esc(rec.tanggal || "-")} ${esc(rec.jamPengukuran || "")} • Petugas: ${esc(rec.petugas || "-")} • Hasil Deteksi: <strong>${esc(rec.hasilDeteksi || "-")}</strong> • Kapasitas: <strong>${esc(rec.kapasitasKva || "-")} kVA</strong>
-      `;
-
-      tindakForm.classList.remove("hidden");
-
-      const tl = rec.tindakLanjut || {};
-      const bs = tl.bebanSebelumnya || {};
-
-      document.getElementById("tlCapRef").value = bs.kapasitasRef || rec.kapasitasKva || "";
-      document.getElementById("tlVoltRef").value = bs.teganganRef || "400";
-      document.getElementById("tlLoadKet").value = bs.keteranganWaktu || "";
-      document.getElementById("tlArusR").value = bs.arusR || "";
-      document.getElementById("tlArusS").value = bs.arusS || "";
-      document.getElementById("tlArusT").value = bs.arusT || "";
-      document.getElementById("tlArusN").value = bs.arusN || "";
-      computeTlLoad();
-
-      document.getElementById("tlStatus").value = tl.status || "Belum Ditindaklanjuti";
-      document.getElementById("tlJenis").value = tl.jenis || "";
-      updateTlPanels();
-
-      document.getElementById("tlBaruKodeGardu").value = tl.baruKodeGardu || rec.kodeGardu || "";
-      document.getElementById("tlBaruNoSurat").value = tl.baruNoSurat || "";
-      document.getElementById("tlBaruMerk").value = tl.baruMerk || "";
-      document.getElementById("tlBaruSerial").value = tl.baruSerial || "";
-      document.getElementById("tlBaruKapasitas").value = tl.baruKapasitas || rec.kapasitasKva || "";
-      document.getElementById("tlBaruTahun").value = tl.baruTahun || "";
-      document.getElementById("tlBaruCatatan").value = tl.baruCatatan || "";
-
-      document.getElementById("tlBautKet").value = tl.pengetatanBaut || "";
-      document.getElementById("tlMinyakLiter").value = tl.tambahMinyakLiter || "";
-      document.getElementById("tlCatatanPerbaikan").value = tl.catatanPerbaikan || "";
-
-      document.getElementById("tlAsalGardu").value = tl.asalGarduRelokasi || "";
-      document.getElementById("tlSpekRelokasi").value = tl.spekTrafoRelokasi || "";
-      document.getElementById("tlAlasanRelokasi").value = tl.alasanManajemen || "";
-
-      tlInstalledPhotos = Array.isArray(tl.fotoSetelahPasang) ? tl.fotoSetelahPasang : [];
-      const redrawTlPhotos = () => renderPhotoGrid(document.getElementById("tlInstalledPreviewGrid"), tlInstalledPhotos, idx => {
-        tlInstalledPhotos.splice(idx, 1);
-        redrawTlPhotos();
-      });
-      redrawTlPhotos();
-
-      document.getElementById("tlTtdPelaksana").value = rec.ttd?.pelaksana || rec.petugas || "";
-      document.getElementById("tlTtdTeamLeader").value = rec.ttd?.pemeriksa || "";
-      document.getElementById("tlTtdMengetahui").value = rec.ttd?.mengetahui || "";
-
-      setTlChronology(rec.kronologis || []);
-    }
-
-    document.getElementById("tlJenis").addEventListener("change", updateTlPanels);
-    function updateTlPanels() {
-      const v = document.getElementById("tlJenis").value;
-      document.getElementById("tlPanelGantiBaru").classList.toggle("hidden", v !== "Ganti Trafo Baru");
-      document.getElementById("tlPanelPerbaikan").classList.toggle("hidden", v !== "Perbaikan (Pengetatan Baut / Penambahan Minyak)");
-      document.getElementById("tlPanelRelokasi").classList.toggle("hidden", v !== "Manajemen Relokasi Trafo Lain");
-    }
-
-    function classifyLoad(pct) {
-      if (isNaN(pct)) return "";
-      if (pct < 30) return "Underload";
-      if (pct <= 80) return "Normal";
-      return "Overload";
-    }
-
-    function computeTlLoad() {
-      const cap = parseFloat(document.getElementById("tlCapRef").value);
-      const volt = parseFloat(document.getElementById("tlVoltRef").value) || 400;
-      const ir = parseFloat(document.getElementById("tlArusR").value);
-      const is = parseFloat(document.getElementById("tlArusS").value);
-      const it = parseFloat(document.getElementById("tlArusT").value);
-      const currents = [ir, is, it].filter(n => !isNaN(n));
-
-      const kvaEl = document.getElementById("tlBebanKva");
-      const pctEl = document.getElementById("tlBebanPersen");
-      const stEl = document.getElementById("tlStatusPembebanan");
-      const box = document.getElementById("tlLoadBadgeBox");
-
-      if (!currents.length) {
-        kvaEl.value = "";
-        pctEl.value = "";
-        stEl.value = "";
-        box.className = "alert-box alert-info";
-        box.innerHTML = "<strong>Aturan Pembebanan:</strong> &lt; 30% = Underload • 30% – 80% = Normal • &gt; 80% = Overload.";
-        return;
-      }
-
-      const avgI = currents.reduce((a, b) => a + b, 0) / currents.length;
-      const kva = (Math.sqrt(3) * volt * avgI) / 1000;
-      kvaEl.value = kva.toFixed(2);
-
-      if (!isNaN(cap) && cap > 0) {
-        const pct = (kva / cap) * 100;
-        const st = classifyLoad(pct);
-        pctEl.value = pct.toFixed(1);
-        stEl.value = st;
-        const cls = st === "Overload" ? "alert-danger" : (st === "Underload" ? "alert-warn" : "alert-ok");
-        box.className = `alert-box ${cls}`;
-        box.innerHTML = `<strong>Status Pembebanan: ${escapeHtml(st)}</strong> (${pct.toFixed(1)}% dari ${cap} kVA • Daya terhitung ${kva.toFixed(2)} kVA).`;
-      } else {
-        pctEl.value = "";
-        stEl.value = "";
-        box.className = "alert-box alert-warn";
-        box.innerHTML = `<strong>Daya Terhitung: ${kva.toFixed(2)} kVA.</strong> Isi Kapasitas Trafo Acuan (kVA) untuk menghitung % dan status pembebanan.`;
-      }
-    }
-
-    document.querySelectorAll(".tl-load-calc").forEach(el => el.addEventListener("input", computeTlLoad));
-
-    function buildUpdatedRecordFromTl() {
-      if (!loadedTlRecord) return null;
-      const v = id => document.getElementById(id).value.trim();
-      const updatedChrono = getTlChronology();
-      return {
-        ...loadedTlRecord,
-        kronologis: updatedChrono,
-        tindakLanjut: {
-          status: v("tlStatus"),
-          jenis: v("tlJenis"),
-          updatedAt: new Date().toISOString(),
-          bebanSebelumnya: {
-            kapasitasRef: v("tlCapRef"),
-            teganganRef: v("tlVoltRef"),
-            keteranganWaktu: v("tlLoadKet"),
-            arusR: v("tlArusR"),
-            arusS: v("tlArusS"),
-            arusT: v("tlArusT"),
-            arusN: v("tlArusN"),
-            kva: v("tlBebanKva"),
-            persen: v("tlBebanPersen"),
-            statusPembebanan: v("tlStatusPembebanan")
-          },
-          baruKodeGardu: v("tlBaruKodeGardu"),
-          baruNoSurat: v("tlBaruNoSurat"),
-          baruMerk: v("tlBaruMerk"),
-          baruSerial: v("tlBaruSerial"),
-          baruKapasitas: v("tlBaruKapasitas"),
-          baruTahun: v("tlBaruTahun"),
-          baruCatatan: v("tlBaruCatatan"),
-          pengetatanBaut: v("tlBautKet"),
-          tambahMinyakLiter: v("tlMinyakLiter"),
-          catatanPerbaikan: v("tlCatatanPerbaikan"),
-          asalGarduRelokasi: v("tlAsalGardu"),
-          spekTrafoRelokasi: v("tlSpekRelokasi"),
-          alasanManajemen: v("tlAlasanRelokasi"),
-          fotoSetelahPasang: tlInstalledPhotos
-        },
-        ttd: {
-          pelaksana: v("tlTtdPelaksana") || loadedTlRecord.petugas || "",
-          pemeriksa: v("tlTtdTeamLeader"),
-          mengetahui: v("tlTtdMengetahui")
-        }
-      };
-    }
-
-    tindakForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const banner = document.getElementById("tlSaveBanner");
-      const updated = buildUpdatedRecordFromTl();
-      if (!updated) return;
-
-      const url = getScriptUrl();
-      if (!url) {
-        showToast("URL Web App Apps Script belum ditanamkan.", "warn");
-        return;
-      }
-
-      try {
-        showBanner(banner, `Menyimpan tindak lanjut & kronologis untuk ${updated.id}...`, "warn");
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            action: "updateFollowUp",
-            id: updated.id,
-            tindakLanjut: updated.tindakLanjut,
-            ttd: updated.ttd,
-            kronologis: updated.kronologis
-          })
-        });
-        loadedTlRecord = updated;
-        showBanner(banner, `Tindak lanjut dan kronologis ${updated.id} berhasil disimpan ke Spreadsheet.`, "ok");
-        showToast(`Tindak lanjut ${updated.id} berhasil disimpan.`, "ok");
-      } catch (err) {
-        showBanner(banner, "Gagal menyimpan tindak lanjut: " + err.message, "danger");
-        showToast("Gagal menyimpan tindak lanjut: " + err.message, "danger");
-      }
-    });
-
-    function generateLetterHtml(rec) {
-      const tl = rec.tindakLanjut || {};
-      const bs = tl.bebanSebelumnya || {};
-      const tegUjiDisplay = rec.teganganUjiVolt ? `${rec.teganganUjiVolt} V` : (rec.teganganUjiKv ? `${rec.teganganUjiKv} kV` : "-");
-
-      let docTitle = "LAPORAN HASIL PENGUKURAN MEGGER & TINDAK LANJUT TRAFO";
-      if (tl.jenis === "Ganti Trafo Baru") {
-        docTitle = "SURAT PERMOHONAN PENGGANTIAN TRAFO BARU & HASIL UKUR MEGGER";
-      } else if (tl.jenis === "Manajemen Relokasi Trafo Lain") {
-        docTitle = "SURAT PERMOHONAN MANAJEMEN / RELOKASI TRAFO & HASIL UKUR MEGGER";
-      }
-
-      const meggerRows = (rec.meggerResults || []).map((it, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td>${esc(it.category)}</td>
-          <td><strong>${esc(it.label)}</strong></td>
-          <td><strong>${esc(it.value || "-")}</strong> ${esc(it.unit || "GΩ")}</td>
-          <td>${(it.photos || []).length} foto</td>
-        </tr>
-      `).join("");
-
-      const chronoRows = (rec.kronologis || []).length
-        ? rec.kronologis.map((k, i) => `<tr><td>${i + 1}</td><td><strong>${esc(k.jam)}</strong></td><td>${esc(k.uraian)}</td></tr>`).join("")
-        : `<tr><td colspan="3" style="color: var(--muted);">Tidak ada kronologis.</td></tr>`;
-
-      const loadSummary = (bs.persen || bs.statusPembebanan || bs.arusR || bs.arusS || bs.arusT)
-        ? `Arus R/S/T/N: ${esc(bs.arusR || "-")} A / ${esc(bs.arusS || "-")} A / ${esc(bs.arusT || "-")} A / ${esc(bs.arusN || "-")} A • Daya: ${esc(bs.kva || "-")} kVA • Pembebanan: <strong>${esc(bs.persen || "-")} %</strong> • Status: <strong>${esc(bs.statusPembebanan || "-")}</strong>${bs.keteranganWaktu ? ` (${esc(bs.keteranganWaktu)})` : ""}`
-        : "Belum dicatat";
-
-      let tlDetailHtml = `
-        <li><strong>Status Tindak Lanjut:</strong> ${esc(tl.status || "-")}</li>
-        <li><strong>Jenis Penanganan:</strong> ${esc(tl.jenis || "-")}</li>
-        <li><strong>Beban Sebelumnya &amp; Status Pembebanan:</strong> ${loadSummary}</li>
-      `;
-
-      if (tl.jenis === "Ganti Trafo Baru") {
-        tlDetailHtml += `
-          <li><strong>No. Surat / BA:</strong> ${esc(tl.baruNoSurat || "-")} • <strong>Kode Gardu Pemasangan:</strong> ${esc(tl.baruKodeGardu || rec.kodeGardu || "-")}</li>
-          <li><strong>Trafo Baru Dimohonkan:</strong> Merk <strong>${esc(tl.baruMerk || "-")}</strong>, No. Seri <strong>${esc(tl.baruSerial || "-")}</strong>, Kapasitas <strong>${esc(tl.baruKapasitas || "-")} kVA</strong>, Tahun ${esc(tl.baruTahun || "-")}</li>
-          <li><strong>Uraian Permohonan:</strong> ${esc(tl.baruCatatan || "-")}</li>
-        `;
-      } else if (tl.jenis === "Perbaikan (Pengetatan Baut / Penambahan Minyak)") {
-        tlDetailHtml += `
-          <li><strong>Pengetatan Baut:</strong> ${esc(tl.pengetatanBaut || "-")} • <strong>Penambahan Minyak:</strong> ${esc(tl.tambahMinyakLiter || "0")} Liter</li>
-          <li><strong>Catatan Perbaikan:</strong> ${esc(tl.catatanPerbaikan || "-")}</li>
-        `;
-      } else if (tl.jenis === "Manajemen Relokasi Trafo Lain") {
-        tlDetailHtml += `
-          <li><strong>Asal Gardu / Unit Relokasi:</strong> ${esc(tl.asalGarduRelokasi || "-")} • <strong>Spek Unit:</strong> ${esc(tl.spekTrafoRelokasi || "-")}</li>
-          <li><strong>Catatan Manajemen Trafo:</strong> ${esc(tl.alasanManajemen || "-")}</li>
-        `;
-      }
-
-      const npCards = (rec.fotoNameplate || []).length
-        ? `<div class="lampiran-grid">${rec.fotoNameplate.map(p => `<div class="lampiran-card"><img src="${p.dataUrl}" alt="${esc(p.name)}" /><div><strong>Nameplate</strong></div><div>${esc(p.name)}</div></div>`).join("")}</div>`
-        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto nameplate.</p>`;
-
-      const itemCards = [];
-      (rec.meggerResults || []).forEach(it => {
-        (it.photos || []).forEach(p => {
-          itemCards.push(`<div class="lampiran-card"><img src="${p.dataUrl}" alt="${esc(it.label)}" /><div><strong>${esc(it.category)} — ${esc(it.label)}</strong></div><div>Nilai: <strong>${esc(it.value || "-")} ${esc(it.unit || "GΩ")}</strong></div></div>`);
-        });
-      });
-      const meggerPhotoBlock = itemCards.length
-        ? `<div class="lampiran-grid">${itemCards.join("")}</div>`
-        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto item megger.</p>`;
-
-      const instList = tl.fotoSetelahPasang || [];
-      const instBlock = instList.length
-        ? `<div class="lampiran-grid">${instList.map(p => `<div class="lampiran-card"><img src="${p.dataUrl}" alt="${esc(p.name)}" /><div><strong>Setelah Dipasang</strong></div><div>${esc(p.name)}</div></div>`).join("")}</div>`
-        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto setelah dipasang.</p>`;
-
+  }
+
+  function renderKPI(rows) {
+    const grid = document.getElementById('kpiGrid');
+    const selectedCondition = document.getElementById('conditionFilter').value;
+    const allCount = new Set(rows.map(row => row.code).filter(Boolean)).size;
+
+    const allCard = `
+      <button type="button" class="kpi kpi-button ${selectedCondition ? '' : 'is-active'}"
+        data-kpi-condition="" aria-pressed="${selectedCondition ? 'false' : 'true'}"
+        style="--kpi-color:#365b83">
+        <div class="kpi-top">
+          <div class="kpi-label">SEMUA KONDISI</div>
+          <div class="kpi-icon">▦</div>
+        </div>
+        <div class="kpi-value">${allCount.toLocaleString('id-ID')}</div>
+        <div class="kpi-foot">GARDU</div>
+      </button>
+    `;
+
+    const conditionCards = state.conditions.map(condition => {
+      const count = new Set(rows
+        .filter(row => row.conditions.includes(condition))
+        .map(row => row.code)
+        .filter(Boolean)).size;
+      const color = CONDITION_COLORS[condition] || '#365b83';
+      const icon = CONDITION_ICONS[condition] || '●';
+      const active = selectedCondition === condition;
       return `
-        <div class="surat-kop">
-          <h3>PT PLN (PERSERO) UID SUMATERA UTARA — ULP GUNUNGSITOLI</h3>
-          <p>${esc(docTitle)}</p>
-        </div>
-
-        <table class="ukur-table">
-          <tr><th>ID Laporan</th><td><strong>${esc(rec.id || "-")}</strong></td><th>Tanggal / Jam</th><td>${esc(rec.tanggal || "-")} / ${esc(rec.jamPengukuran || "-")}</td></tr>
-          <tr><th>Kode Gardu</th><td><strong>${esc(rec.kodeGardu || "-")}</strong></td><th>Lokasi Trafo (Desa)</th><td>${esc(rec.lokasiDesa || "-")}</td></tr>
-          <tr><th>Penyulang</th><td>${esc(rec.penyulang || "-")}</td><th>Petugas Ukur</th><td>${esc(rec.petugas || "-")}</td></tr>
-          <tr><th>Kapasitas / Tahun</th><td>${esc(rec.kapasitasKva || "-")} kVA / ${esc(rec.tahunPembuatan || "-")}</td><th>Merk / No. Serial</th><td>${esc(rec.merk || "-")} / ${esc(rec.nomorSerial || "-")}</td></tr>
-          <tr><th>Tegangan Uji</th><td>${esc(tegUjiDisplay)}</td><th>Hasil Deteksi</th><td><strong>${esc(rec.hasilDeteksi || "-")}</strong></td></tr>
-          <tr><th>Catatan Ukur</th><td colspan="3">${esc(rec.catatan || "-")}</td></tr>
-        </table>
-
-        <strong>Rincian Hasil Pengukuran Megger</strong>
-        <table class="ukur-table">
-          <thead><tr><th style="width:36px;">No</th><th>Kategori</th><th>Titik Ukur</th><th>Hasil Ukur</th><th>Foto</th></tr></thead>
-          <tbody>${meggerRows}</tbody>
-        </table>
-
-        <strong>Tindak Lanjut &amp; Evaluasi Beban Sebelum Kontak</strong>
-        <ul style="margin: 6px 0 14px; padding-left: 18px;">${tlDetailHtml}</ul>
-
-        <strong>Kronologis Berdasarkan Jam</strong>
-        <table class="ukur-table">
-          <thead><tr><th style="width:36px;">No</th><th style="width:80px;">Jam</th><th>Uraian</th></tr></thead>
-          <tbody>${chronoRows}</tbody>
-        </table>
-
-        <strong>Lampiran Foto Nameplate Trafo</strong>
-        ${npCards}
-
-        <strong>Lampiran Foto Tiap Item Pengukuran Megger</strong>
-        ${meggerPhotoBlock}
-
-        <strong>Lampiran Foto Trafo Setelah Dipasang</strong>
-        ${instBlock}
-
-        <div class="ttd-grid">
-          <div><div>Pelaksana / Petugas</div><div style="height:54px;"></div><div><strong><u>${esc(rec.ttd?.pelaksana || rec.petugas || "( .................... )")}</u></strong></div></div>
-          <div><div>Team Leader / Diperiksa</div><div style="height:54px;"></div><div><strong><u>${esc(rec.ttd?.pemeriksa || "( .................... )")}</u></strong></div></div>
-          <div><div>Mengetahui</div><div style="height:54px;"></div><div><strong><u>${esc(rec.ttd?.mengetahui || "( .................... )")}</u></strong></div></div>
-        </div>
-      `;
-    }
-
-    document.getElementById("btnBuildDocFromTl").addEventListener("click", () => {
-      const updated = buildUpdatedRecordFromTl();
-      if (!updated) return;
-      const sheet = document.getElementById("tlDocSheet");
-      const sec = document.getElementById("tlDocSection");
-      sheet.innerHTML = generateLetterHtml(updated);
-      sec.classList.remove("hidden");
-      sec.scrollIntoView({ behavior: "smooth" });
-    });
-
-    document.getElementById("btnPrintTlDoc").addEventListener("click", () => window.print());
-    document.getElementById("btnCopyTlDoc").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(document.getElementById("tlDocSheet").innerText);
-        showToast("Teks surat/laporan berhasil disalin.", "ok");
-      } catch (e) {}
-    });
-
-    // ==================== HALAMAN 3: DASHBOARD PIN ====================
-    document.getElementById("dashPinForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const pinVal = document.getElementById("dashPinInput").value.trim();
-      const errBox = document.getElementById("dashPinError");
-      const url = getScriptUrl();
-      if (!url) {
-        errBox.textContent = "URL Web App Apps Script belum ditanamkan.";
-        errBox.classList.remove("hidden");
-        return;
-      }
-      try {
-        const res = await fetch(`${url}?action=verifyPin&pin=${encodeURIComponent(pinVal)}`);
-        const json = await res.json();
-        if (json.valid) {
-          dashUnlocked = true;
-          verifiedPin = pinVal;
-          errBox.classList.add("hidden");
-          document.getElementById("dashLockedCard").classList.add("hidden");
-          document.getElementById("dashUnlockedCard").classList.remove("hidden");
-          loadDashboardData();
-        } else {
-          errBox.textContent = json.message || "PIN tidak valid.";
-          errBox.classList.remove("hidden");
-        }
-      } catch (err) {
-        errBox.textContent = "Gagal verifikasi PIN: " + err.message;
-        errBox.classList.remove("hidden");
-      }
-    });
-
-    document.getElementById("btnDashLock").addEventListener("click", () => {
-      dashUnlocked = false;
-      verifiedPin = "";
-      document.getElementById("dashPinInput").value = "";
-      document.getElementById("dashUnlockedCard").classList.add("hidden");
-      document.getElementById("dashLockedCard").classList.remove("hidden");
-      document.getElementById("dashDocSection").classList.add("hidden");
-    });
-
-    async function loadDashboardData() {
-      const url = getScriptUrl();
-      const banner = document.getElementById("dashBanner");
-      try {
-        showBanner(banner, "Memuat data dashboard dari Spreadsheet...", "warn");
-        const res = await fetch(`${url}?action=listMeasurements&pin=${encodeURIComponent(verifiedPin)}`);
-        const json = await res.json();
-        if (!json.ok) {
-          showBanner(banner, json.message || "Gagal memuat data.", "danger");
-          return;
-        }
-        dashRecords = Array.isArray(json.records) ? json.records : [];
-        hideBanner(banner);
-        populateDashPenyulang();
-        filterDashRecords();
-      } catch (err) {
-        showBanner(banner, "Error koneksi: " + err.message, "danger");
-      }
-    }
-
-    document.getElementById("btnDashRefresh").addEventListener("click", loadDashboardData);
-
-    function populateDashPenyulang() {
-      const sel = document.getElementById("fPenyulang");
-      const cur = sel.value;
-      const setP = new Set([...penyulangList, ...dashRecords.map(r => r.penyulang).filter(Boolean)]);
-      sel.innerHTML = `<option value="ALL">Semua Penyulang</option>` + Array.from(setP).sort().map(p => `<option value="${escapeAttr(p)}">${esc(p)}</option>`).join("");
-      if (Array.from(setP).includes(cur)) sel.value = cur;
-    }
-
-    function filterDashRecords() {
-      const q = document.getElementById("fSearch").value.trim().toLowerCase();
-      const det = document.getElementById("fDeteksi").value;
-      const pen = document.getElementById("fPenyulang").value;
-      const tin = document.getElementById("fTindak").value;
-      const d1 = document.getElementById("fDateFrom").value;
-      const d2 = document.getElementById("fDateTo").value;
-
-      const list = dashRecords.filter(r => {
-        if (det !== "ALL" && r.hasilDeteksi !== det) return false;
-        if (pen !== "ALL" && r.penyulang !== pen) return false;
-        const st = r.tindakLanjut?.status || "Belum Ditindaklanjuti";
-        if (tin !== "ALL" && st !== tin) return false;
-        if (d1 && (!r.tanggal || r.tanggal < d1)) return false;
-        if (d2 && (!r.tanggal || r.tanggal > d2)) return false;
-        if (q) {
-          const hay = [r.id, r.kodeGardu, r.lokasiDesa, r.penyulang, r.petugas, r.merk, r.nomorSerial, r.tindakLanjut?.jenis].join(" ").toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
-
-      document.getElementById("kpiTotal").textContent = list.length;
-      document.getElementById("kpiKontak").textContent = list.filter(r => r.hasilDeteksi === "Trafo kontak").length;
-      document.getElementById("kpiAman").textContent = list.filter(r => r.hasilDeteksi === "Tidak kontak").length;
-      document.getElementById("kpiSelesai").textContent = list.filter(r => (r.tindakLanjut?.status || "") === "Selesai").length;
-
-      renderDashCards(list);
-    }
-
-    ["fSearch", "fDeteksi", "fPenyulang", "fTindak", "fDateFrom", "fDateTo"].forEach(id => {
-      document.getElementById(id).addEventListener("input", filterDashRecords);
-      document.getElementById(id).addEventListener("change", filterDashRecords);
-    });
-
-    document.getElementById("btnResetDashFilter").addEventListener("click", () => {
-      document.getElementById("fSearch").value = "";
-      document.getElementById("fDeteksi").value = "ALL";
-      document.getElementById("fPenyulang").value = "ALL";
-      document.getElementById("fTindak").value = "ALL";
-      document.getElementById("fDateFrom").value = "";
-      document.getElementById("fDateTo").value = "";
-      filterDashRecords();
-    });
-
-    function loadBadgeClass(st) {
-      if (st === "Overload") return "badge-overload";
-      if (st === "Underload") return "badge-underload";
-      if (st === "Normal") return "badge-normal";
-      return "badge-tindak";
-    }
-
-    function renderDashCards(rows) {
-      const wrap = document.getElementById("dashRecordsList");
-      if (!rows.length) {
-        wrap.innerHTML = `<div class="alert-box alert-warn">Tidak ada data yang cocok dengan filter.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = rows.map(r => {
-        const isKontak = r.hasilDeteksi === "Trafo kontak";
-        const badgeDet = isKontak
-          ? `<span class="badge badge-kontak">Trafo kontak</span>`
-          : `<span class="badge badge-aman">Tidak kontak</span>`;
-        const tl = r.tindakLanjut || {};
-        const bs = tl.bebanSebelumnya || {};
-        const tlText = tl.jenis ? `${tl.status || "-"} • ${tl.jenis}` : (tl.status || "Belum Ditindaklanjuti");
-        const loadStr = bs.persen ? `${esc(bs.persen)} %` : "-";
-        const loadSt = bs.statusPembebanan || "Belum dihitung";
-
-        return `
-          <div class="record-card">
-            <div class="record-top">
-              <div>
-                <strong>${esc(r.id)}</strong> — <strong>${esc(r.kodeGardu || "-")}</strong> (${esc(r.lokasiDesa || "-")})<br/>
-                <span style="font-size: 0.82rem; color: var(--muted);">
-                  ${esc(r.tanggal || "-")} ${esc(r.jamPengukuran || "")} | Penyulang: ${esc(r.penyulang || "-")} | Petugas: ${esc(r.petugas || "-")}
-                </span>
-              </div>
-              <div>${badgeDet}</div>
-            </div>
-            <div style="margin-top: 8px; font-size: 0.84rem;">
-              Kapasitas: <strong>${esc(r.kapasitasKva || "-")} kVA</strong> |
-              Beban Sebelumnya: <strong>${loadStr}</strong> <span class="badge ${loadBadgeClass(bs.statusPembebanan)}">${esc(loadSt)}</span> |
-              Tindak Lanjut: <span class="badge badge-tindak">${esc(tlText)}</span>
-            </div>
-            <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="button" class="btn-outline btn-sm btn-dash-detail" data-id="${escapeAttr(r.id)}">Detail</button>
-              <button type="button" class="btn-outline btn-sm btn-dash-tl" data-id="${escapeAttr(r.id)}">Buka Tindak Lanjut</button>
-              <button type="button" class="btn-accent btn-sm btn-dash-print" data-id="${escapeAttr(r.id)}">Print Surat / Laporan</button>
-            </div>
+        <button type="button" class="kpi kpi-button ${active ? 'is-active' : ''}"
+          data-kpi-condition="${escapeHtml(condition)}" aria-pressed="${active ? 'true' : 'false'}"
+          style="--kpi-color:${color}">
+          <div class="kpi-top">
+            <div class="kpi-label">${escapeHtml(condition)}</div>
+            <div class="kpi-icon">${icon}</div>
           </div>
-        `;
-      }).join("");
+          <div class="kpi-value">${count.toLocaleString('id-ID')}</div>
+          <div class="kpi-foot">GARDU</div>
+        </button>
+      `;
+    }).join('');
 
-      wrap.querySelectorAll(".btn-dash-detail").forEach(btn => {
-        btn.addEventListener("click", () => openDashDetail(btn.dataset.id));
+    grid.innerHTML = allCard + conditionCards;
+    grid.querySelectorAll('[data-kpi-condition]').forEach(card => {
+      card.addEventListener('click', () => {
+        document.getElementById('conditionFilter').value = card.dataset.kpiCondition || '';
+        applyFilters({ resetSorting: true });
       });
-      wrap.querySelectorAll(".btn-dash-tl").forEach(btn => {
-        btn.addEventListener("click", () => switchPage("tindak", btn.dataset.id));
-      });
-      wrap.querySelectorAll(".btn-dash-print").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const rec = dashRecords.find(x => x.id === btn.dataset.id);
-          if (!rec) return;
-          const sec = document.getElementById("dashDocSection");
-          document.getElementById("dashDocSheet").innerHTML = generateLetterHtml(rec);
-          sec.classList.remove("hidden");
-          sec.scrollIntoView({ behavior: "smooth" });
+    });
+  }
+
+  function renderTable() {
+    const body = document.getElementById('tableBody');
+    const totalPages = Math.max(1, Math.ceil(state.filteredData.length / state.pageSize));
+    if (state.currentPage > totalPages) state.currentPage = totalPages;
+    const start = (state.currentPage - 1) * state.pageSize;
+    const pageRows = state.filteredData.slice(start, start + state.pageSize);
+
+    if (!pageRows.length) {
+      body.innerHTML = '<tr><td colspan="8" class="empty-state">Tidak ada gardu yang sesuai dengan filter.</td></tr>';
+    } else {
+      body.innerHTML = pageRows.map((row, index) => {
+        const globalIndex = start + index;
+        const key = rowKey(row);
+        const selected = key === state.selectedKey ? 'selected' : '';
+        return `
+          <tr class="data-row ${selected}" data-row-index="${globalIndex}" tabindex="0" aria-label="Lihat detail ${escapeHtml(row.code)}">
+            <td data-label="No.">${globalIndex + 1}</td>
+            <td data-label="Kode Gardu">${escapeHtml(row.code)}</td>
+            <td data-label="Penyulang">${escapeHtml(row.feeder)}</td>
+            <td data-label="Jenis Kondisi" class="condition-text">${escapeHtml(row.condition)}</td>
+            <td data-label="Kapasitas">${escapeHtml(row.capacity)} kVA</td>
+            <td data-label="Beban">${escapeHtml(row.load)}</td>
+            <td data-label="Unbalance">${escapeHtml(row.unbalance)}</td>
+            <td data-label="Status / Prioritas HAR"><span class="priority ${priorityClass(row.status)}">${escapeHtml(row.status)}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      body.querySelectorAll('tr[data-row-index]').forEach(tr => {
+        const selectRow = () => selectDetail(Number(tr.dataset.rowIndex));
+        tr.addEventListener('click', selectRow);
+        tr.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            selectRow();
+          }
         });
       });
     }
 
-    document.getElementById("btnPrintDashDoc").addEventListener("click", () => window.print());
-    document.getElementById("btnCopyDashDoc").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(document.getElementById("dashDocSheet").innerText);
-        showToast("Teks surat laporan berhasil disalin.", "ok");
-      } catch (e) {}
+    document.getElementById('tableFooterInfo').textContent =
+      state.filteredData.length.toLocaleString('id-ID') + ' gardu';
+    document.getElementById('pageInfo').textContent = state.currentPage + ' / ' + totalPages;
+    document.getElementById('prevPage').disabled = state.currentPage <= 1;
+    document.getElementById('nextPage').disabled = state.currentPage >= totalPages;
+  }
+
+  function selectDetail(index) {
+    const row = state.filteredData[index];
+    if (!row) return;
+    state.selectedKey = rowKey(row);
+    renderTable();
+    showDetail(row);
+    if (window.matchMedia('(max-width: 900px)').matches) {
+      document.getElementById('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function showDetail(row) {
+    const body = document.getElementById('detailBody');
+    const mapUrl = safeMapUrl(row.mapsUrl);
+    const mapLabel = row.maps || ('Lokasi ' + row.code);
+    const mapMarkup = mapUrl
+      ? `<a class="map-link" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📍</span><span>Buka Lokasi di Google Maps ↗<br><small>${escapeHtml(mapLabel)}</small></span></a>`
+      : '<div class="map-unavailable">📍 Link lokasi belum tersedia pada data sumber.</div>';
+
+    body.innerHTML = `
+      <div class="detail-code">${escapeHtml(row.code)}</div>
+      <div class="detail-feeder">Penyulang ${escapeHtml(row.feeder)}</div>
+      <span class="priority ${priorityClass(row.status)}">${escapeHtml(row.status)}</span>
+
+      <div class="detail-section">
+        <div class="detail-section-title">KONDISI TERIDENTIFIKASI</div>
+        <div class="detail-condition">${escapeHtml(row.condition)}</div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">DATA TEKNIS</div>
+        <div class="detail-row"><span>Kapasitas</span><strong>${escapeHtml(row.capacity)} kVA</strong></div>
+        <div class="detail-row"><span>Beban</span><strong>${escapeHtml(row.load)}</strong></div>
+        <div class="detail-row"><span>Unbalance</span><strong>${escapeHtml(row.unbalance)}</strong></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">INFORMASI INSPEKSI</div>
+        <div class="detail-row"><span>Tanggal</span><strong>${escapeHtml(row.date)}</strong></div>
+        <div class="detail-row"><span>Waktu</span><strong>${escapeHtml(row.time)} WIB</strong></div>
+        <div class="detail-row"><span>Usia kondisi</span><strong>${escapeHtml(row.age)} hari</strong></div>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-section-title">LOKASI GARDU</div>
+        ${mapMarkup}
+      </div>
+    `;
+  }
+
+  function resetDetail() {
+    document.getElementById('detailBody').innerHTML = `
+      <div class="detail-empty">
+        <div class="detail-empty-icon">⌖</div>
+        Pilih salah satu baris gardu untuk melihat informasi lengkap di sini.
+      </div>
+    `;
+  }
+
+  function changePage(direction) {
+    const totalPages = Math.max(1, Math.ceil(state.filteredData.length / state.pageSize));
+    const next = state.currentPage + direction;
+    if (next < 1 || next > totalPages) return;
+    state.currentPage = next;
+    state.selectedKey = '';
+    resetDetail();
+    renderTable();
+  }
+
+  function resetFilters() {
+    document.getElementById('feederFilter').value = '';
+    document.getElementById('conditionFilter').value = '';
+    document.getElementById('searchInput').value = '';
+    applyFilters({ resetSorting: true });
+  }
+
+  function splitConditionText(value) {
+    if (!value) return [];
+    return [...new Set(String(value).split('+').map(item => item.trim()).filter(Boolean))];
+  }
+
+  function rowKey(row) { return [row.code, row.feeder, row.condition].join('|'); }
+
+  function priorityRank(status) {
+    const match = String(status || '').match(/\bP([0-4])\b/i);
+    return match ? Number(match[1]) : 9;
+  }
+
+  function priorityClass(status) {
+    const rank = priorityRank(status);
+    if (rank === 0) return 'p0';
+    if (rank === 1) return 'p1';
+    if (rank === 2) return 'p2';
+    if (rank === 3) return 'p3';
+    if (rank === 4) return 'p4';
+    return 'p-other';
+  }
+
+  function parseNumeric(value) {
+    if (typeof value === 'number') return value;
+    const normalized = String(value || '').replace(/%/g, '').replace(/\./g, '').replace(',', '.').replace(/[^\d.-]/g, '');
+    const number = Number(normalized);
+    return Number.isFinite(number) ? number : 0;
+  }
+
+  function safeMapUrl(value) {
+    if (!value) return '';
+    try {
+      const url = new URL(String(value));
+      const host = url.hostname.toLowerCase();
+      const trustedHost = host === 'google.com' || host.endsWith('.google.com') || host === 'maps.app.goo.gl' || host === 'goo.gl';
+      return url.protocol === 'https:' && trustedHost ? url.href : '';
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function showMessage(message, type) {
+    const element = document.getElementById('appMessage');
+    element.textContent = message;
+    element.className = 'app-message ' + type;
+  }
+
+  function hideMessage() {
+    const element = document.getElementById('appMessage');
+    element.textContent = '';
+    element.className = 'app-message';
+  }
+
+  function handleError(error) {
+    const button = document.getElementById('refreshBtn');
+    if (button) {
+      button.disabled = false;
+      button.textContent = '↻ Refresh Data';
+    }
+
+    const errorMessage = error && error.message
+      ? error.message
+      : 'Terjadi kesalahan saat memuat aplikasi.';
+
+    if (errorMessage.includes('SESI_INVALID')) {
+      state.sessionToken = '';
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      showLoginGate(errorMessage.replace(/^.*SESI_INVALID:\s*/, ''));
+      return;
+    }
+
+    showMessage(errorMessage, 'error');
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function(char) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char];
     });
-
-    const dashDetailModal = document.getElementById("dashDetailModal");
-    document.getElementById("closeDashDetail").addEventListener("click", () => dashDetailModal.classList.remove("open"));
-
-    function openDashDetail(id) {
-      const r = dashRecords.find(x => x.id === id);
-      if (!r) return;
-      const tl = r.tindakLanjut || {};
-      const bs = tl.bebanSebelumnya || {};
-      const megSummary = (r.meggerResults || []).map(x => `${esc(x.label)}: <strong>${esc(x.value || "-")}</strong> ${esc(x.unit || "GΩ")}`).join(" | ");
-
-      document.getElementById("dashDetailTitle").textContent = `${r.id} — ${r.kodeGardu || ""}`;
-      document.getElementById("dashDetailBody").innerHTML = `
-        <p style="font-size: 0.85rem; margin-top: 0;">
-          <strong>Lokasi:</strong> ${esc(r.lokasiDesa || "-")} • <strong>Penyulang:</strong> ${esc(r.penyulang || "-")}<br/>
-          <strong>Tanggal/Jam:</strong> ${esc(r.tanggal || "-")} ${esc(r.jamPengukuran || "")} • <strong>Petugas:</strong> ${esc(r.petugas || "-")}<br/>
-          <strong>Trafo:</strong> ${esc(r.kapasitasKva || "-")} kVA, ${esc(r.merk || "-")} (${esc(r.nomorSerial || "-")}) • <strong>Deteksi:</strong> <strong>${esc(r.hasilDeteksi || "-")}</strong><br/>
-          <strong>Hasil Megger:</strong> ${megSummary || "-"}<br/>
-          <strong>Beban Sebelumnya:</strong> ${esc(bs.persen || "-")} % (${esc(bs.kva || "-")} kVA) — <strong>${esc(bs.statusPembebanan || "-")}</strong><br/>
-          <strong>Tindak Lanjut:</strong> ${esc(tl.status || "-")} (${esc(tl.jenis || "-")})
-        </p>
-      `;
-      dashDetailModal.classList.add("open");
-    }
-
-    function esc(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-    function escapeHtml(str) { return esc(str); }
-    function escapeAttr(str) { return String(str || "").replace(/"/g, "&quot;"); }
-
-    // Boot
-    updateNetworkBadge();
-    loadOfflineQueue();
-    loadInputDraft();
-    fetchMasterData(false);
-  </script>
+  }
+</script>
 </body>
 </html>
